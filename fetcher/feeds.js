@@ -4,7 +4,7 @@
 //
 // Δεν μπήκαν (Δεκέμβριος 2026): Sport24 και Contra (μπλοκάρουν τα αυτόματα προγράμματα, 403),
 // SDNA (το RSS έχει μόνο 1 είδηση), Athlitiko.gr (τοπικό site Χανίων, χωρίς εικόνες).
-// Basketa και ΠΑΕ ΠΑΟΚ (paokfc.gr): δουλεύουν από υπολογιστή αλλά μπλοκάρουν το GitHub (403).
+// Basketa, ΠΑΕ ΠΑΟΚ (paokfc.gr), Prasinoforos, ΠΑΕ Ατρόμητος: δουλεύουν από υπολογιστή αλλά μπλοκάρουν το GitHub (403).
 // Χωρίς λειτουργικό RSS (Δεκ. 2026): ΟΦΗ, ΑΕΛ, Βόλος, Κηφισιά, Κολοσσός, ΠΑΕ Άρης (arisfc.com.gr).
 // Πανιώνιος ΓΣΣ (panionios.gr): γράφει κυρίως για κολύμβηση, τζούντο κ.λπ., γι' αυτό δεν μπήκε.
 export const FEEDS = [
@@ -42,7 +42,6 @@ export const FEEDS = [
   { name: "PAOKVoice", url: "https://paokvoice.com/feed", sport: null, team: "paok" },
   { name: "Olympiacos.org", url: "https://www.olympiacos.org/feed/", sport: null, team: "olympiacos" },
   { name: "Panathinaikos24", url: "https://www.panathinaikos24.gr/feed/", sport: null, team: "panathinaikos" },
-  { name: "Prasinoforos", url: "https://prasinoforos.gr/feed/", sport: null, team: "panathinaikos" },
   { name: "Enwsi.gr", url: "https://www.enwsi.gr/feed/", sport: null, team: "aek" },
   { name: "AEK-Live", url: "https://www.aek-live.gr/feed/", sport: null, team: "aek" },
   { name: "AEK365", url: "https://www.aek365.org/rss.php?type=RSS2", sport: null, team: "aek" },
@@ -50,7 +49,6 @@ export const FEEDS = [
   { name: "Α.Σ. Άρης", url: "https://www.aris.gr/feed/", sport: null, team: "aris" },
   { name: "Iraklis1908", url: "https://www.iraklis1908.gr/feed/", sport: null, team: "iraklis" },
   { name: "ΚΑΕ Ηρακλής", url: "https://iraklis-bc.gr/feed/", sport: "basket", team: "iraklis" },
-  { name: "ΠΑΕ Ατρόμητος", url: "https://www.atromitosfc.gr/feed/", sport: "football", team: "atromitos" },
   { name: "ΠΑΕ Αστέρας Τρίπολης", url: "https://www.asterastripolis.gr/el?format=feed&type=rss", sport: "football", team: "asteras" },
   { name: "ΠΑΕ Λεβαδειακός", url: "https://www.levadiakosfc.gr/feed/", sport: "football", team: "levadiakos" },
   { name: "ΠΑΕ Παναιτωλικός", url: "https://panetolikos.gr/feed/", sport: "football", team: "panaitolikos" },
