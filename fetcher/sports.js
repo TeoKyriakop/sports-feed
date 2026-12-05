@@ -17,18 +17,20 @@ const SPORTS = {
       "μουντιαλ", "football league", "γκολ", "πεναλτι", "τερματοφυλακ", "κορνερ", "οφσαιντ", "var_", "χατ τρικ",
       "επιθετικ", "εξτρεμ", "στοπερ", "μεσοεπιθετικ", "αμυντικο χαφ", "ροναλντο", "μεσι_", "χαλαντ", "εμπαπε",
       "ενδεκαδα", "εντεκαδα", "ποδοσφαιριστ", "uefa", "ουεφα", "fifa", "φιφα", "superbet league", "league 2",
-      "σεντρα_", "γκατουζο", "στραικερ"],
+      "σεντρα_", "γκατουζο", "στραικερ", "παε_", "π.α.ε"],
   },
   basket: {
     url: ["basket", "mpasket", "euroleague", "eurocup", "/nba", "nba-", "gbl"],
     words: ["μπασκετ", "euroleague", "ευρωλιγκα", "eurocup", "basket league", "gbl_", "nba_", "εν μπι ει", "fiba",
       "elite league", "final four", "φαιναλ φορ", "ριμπαουντ", "τριποντ", "ασιστ", "καλαθ", "πενταδα",
       "αντετοκουνμπο", "λεμπρον", "γουεμπανιαμα", "γουμπανιαμα", "ντονσιτσ", "γιοκιτσ", "αταμαν", "μπαρτζωκ",
-      "βεζενκοφ", "σλουκα", "φουρνιε", "μπασκετμπολιστ", "τζαμπολ", "ncaa", "wbl_", "nl2_", "ομπραντοβιτσ"],
+      "βεζενκοφ", "σλουκα", "φουρνιε", "μπασκετμπολιστ", "τζαμπολ", "ncaa", "wbl_", "nl2_", "ομπραντοβιτσ",
+      "basketball", "καε_", "κ.α.ε", "basketball champions league", "bcl_"],
   },
   volley: {
-    url: ["volley", "bolei", "volei"],
-    words: ["βολει", "volley", "volleyleague", "cev_", "λιμπερο", "πασαδορ", "διαγωνιοσ", "βολεμπολ"],
+    url: ["volley", "bolei", "volei", "tai-breik", "tie-break"],
+    words: ["βολει", "volley", "volleyleague", "cev_", "λιμπερο", "πασαδορ", "διαγωνιοσ", "βολεμπολ",
+      "σετ_", "σετσ_", "ται μπρεικ", "ται-μπρεικ", "tie-break", "tie break", "τ.α.α"],
   },
   polo: {
     url: ["/polo", "water-polo", "waterpolo", "ydatosfairi"],
@@ -225,12 +227,21 @@ export function classify(item, feed) {
   }
 
   // Άθλημα
-  const score = (def) => urlHits(url, def.url) * 4 + hits(title, def.words) * 3 + hits(tags, def.words) * 3 + hits(body, def.words);
+  // (οι λέξεις στην αρχή του κειμένου μετράνε διπλά)
+  const score = (def) => urlHits(url, def.url) * 4 + hits(title, def.words) * 3 + hits(tags, def.words) * 3 +
+    hits(body, def.words) + hits(lead, def.words);
   let sport = null, best = 0;
   // Ομάδες που παίζουν σε 1-2 αθλήματα (π.χ. Προμηθέας = μπάσκετ) δείχνουν και το άθλημα
   const teamHint = {};
   for (const { t, score: ts } of teams) {
     if (t.sports.length <= 2 && ts >= 2) for (const s of t.sports) teamHint[s] = (teamHint[s] || 0) + 2;
+  }
+  // Το σκορ προδίδει το άθλημα: «3-1 σετ» = βόλεϊ, «80-51» = μπάσκετ (στο ποδόσφαιρο δεν πάει πάνω από 40)
+  const head = title + " | " + lead;
+  if (/(^|[^\d])[0-3]\s*-\s*[0-3] σετ/.test(head)) teamHint.volley = (teamHint.volley || 0) + 6;
+  for (const m of head.matchAll(/(?:^|[^\d])(\d{2,3})\s*-\s*(\d{2,3})(?!\d)/g)) {
+    const a = +m[1], b = +m[2];
+    if (a >= 40 && b >= 40 && a <= 160 && b <= 160) { teamHint.basket = (teamHint.basket || 0) + 6; break; }
   }
   for (const id of SPORT_IDS) {
     const s = score(SPORTS[id]) + (teamHint[id] || 0);
