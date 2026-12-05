@@ -1,0 +1,47 @@
+// Πηγές ειδήσεων (RSS). Μπορείτε να προσθέσετε ή να αφαιρέσετε γραμμές.
+//  sport: αν το site γράφει μόνο για ένα άθλημα, οι ειδήσεις του που δεν έχουν
+//         άλλη ένδειξη μπαίνουν σε αυτό. null = γενικό αθλητικό site.
+//
+// Δεν μπήκαν (Δεκέμβριος 2026): Sport24 και Contra (μπλοκάρουν τα αυτόματα προγράμματα, 403),
+// SDNA (το RSS έχει μόνο 1 είδηση), Athlitiko.gr (τοπικό site Χανίων, χωρίς εικόνες).
+export const FEEDS = [
+  // ---------- Γενικά αθλητικά site ----------
+  { name: "Gazzetta", url: "https://www.gazzetta.gr/rss", sport: null },
+  { name: "Novasports", url: "https://www.novasports.gr/rss/", sport: null },
+  { name: "OnSports", url: "https://www.onsports.gr/latest-news?format=feed&type=rss", sport: null },
+  { name: "Sportime", url: "https://www.sportime.gr/feed/", sport: null },
+  { name: "ΕΡΤ Sports", url: "https://www.ertsports.gr/feed/", sport: null },
+  { name: "Metrosport", url: "https://www.metrosport.gr/feed/", sport: null },
+  { name: "Athletiko", url: "https://www.athletiko.gr/feed/", sport: null },
+  { name: "Sportal", url: "https://www.sportal.gr/feed", sport: null },
+  { name: "SportDay", url: "https://www.sportday.gr/feed/", sport: null },
+  { name: "to10", url: "https://www.to10.gr/feed/", sport: null },
+  { name: "Ole", url: "https://www.ole.gr/feed", sport: null },
+  { name: "in.gr Αθλητικά", url: "https://www.in.gr/sports/feed/", sport: null },
+  { name: "Ναυτεμπορική Αθλητικά", url: "https://www.naftemporiki.gr/sports/feed/", sport: null },
+  { name: "Newsbomb Αθλητικά", url: "https://www.newsbomb.gr/sports?format=feed", sport: null },
+
+  // ---------- Sport-FM (ανά κατηγορία) ----------
+  { name: "Sport-FM", url: "https://www.sport-fm.gr/rss/news", sport: null },
+  { name: "Sport-FM", url: "https://www.sport-fm.gr/list/1.feed", sport: "football" },
+  { name: "Sport-FM", url: "https://www.sport-fm.gr/list/2.feed", sport: "basket" },
+  { name: "Sport-FM", url: "https://www.sport-fm.gr/list/7.feed", sport: null },
+
+  // ---------- Ανά άθλημα ----------
+  { name: "Eurohoops", url: "https://www.eurohoops.net/el/feed/", sport: "basket" },
+  { name: "Basketa", url: "https://www.basketa.gr/feed/", sport: "basket" },
+  { name: "Volleynews", url: "https://www.volleynews.gr/feed/", sport: "volley" },
+  { name: "Volleyball.gr", url: "https://www.volleyball.gr/feed/", sport: "volley" },
+
+  // ---------- Site ομάδων ----------
+  // team: οι ειδήσεις τους εμφανίζονται ΜΟΝΟ όταν ο χρήστης διαλέξει αυτή την ομάδα.
+  // Κρατιούνται όσες αφορούν την ομάδα (ή δεν αναφέρουν άλλη ομάδα και είναι αθλητικές).
+  { name: "PAOK24", url: "https://www.paok24.com/feed", sport: null, team: "paok" },
+  { name: "ΠΑΕ ΠΑΟΚ", url: "https://www.paokfc.gr/feed/", sport: "football", team: "paok" },
+  { name: "Olympiacos.org", url: "https://www.olympiacos.org/feed/", sport: null, team: "olympiacos" },
+  { name: "Panathinaikos24", url: "https://www.panathinaikos24.gr/feed/", sport: null, team: "panathinaikos" },
+  { name: "Enwsi.gr", url: "https://www.enwsi.gr/feed/", sport: null, team: "aek" },
+  { name: "AEK-Live", url: "https://www.aek-live.gr/feed/", sport: null, team: "aek" },
+  { name: "ΚΑΕ ΑΕΚ", url: "https://www.aekbc.gr/feed/", sport: "basket", team: "aek" },
+  { name: "Α.Σ. Άρης", url: "https://www.aris.gr/feed/", sport: null, team: "aris" },
+];

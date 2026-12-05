@@ -1,0 +1,17 @@
+{
+  "appId": "io.github.teokyriakop.sportsfeed",
+  "appName": "SPORTS FEED",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 600,
+      "backgroundColor": "#0B0F14"
+    },
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}
