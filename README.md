@@ -11,11 +11,23 @@
 
 ## Πηγές
 
-**Γενικά αθλητικά (19 feeds):** Gazzetta, Novasports, OnSports, Sportime, ΕΡΤ Sports, Metrosport, Athletiko, Sportal, SportDay, to10, Ole, in.gr Αθλητικά, Ναυτεμπορική Αθλητικά, Newsbomb Αθλητικά, Sport-FM (4 feeds), Eurohoops, Basketa, Volleynews, Volleyball.gr
+**Γενικά αθλητικά (21 feeds):** Gazzetta, Novasports, OnSports, Sportime, ΕΡΤ Sports, Metrosport, Athletiko, Sportal, SportDay, to10, Ole, in.gr Αθλητικά, Ναυτεμπορική Αθλητικά, Newsbomb Αθλητικά, Sport-FM (4 feeds), Eurohoops, Volleynews, Volleyball.gr
 
-**Site ομάδων (8):** PAOK24, ΠΑΕ ΠΑΟΚ, Olympiacos.org, Panathinaikos24, Enwsi.gr, AEK-Live, ΚΑΕ ΑΕΚ, Α.Σ. Άρης
+**Site ομάδων (19):**
+- ΠΑΟΚ: PAOK24, PAOKVoice
+- Ολυμπιακός: Olympiacos.org
+- Παναθηναϊκός: Panathinaikos24, Prasinoforos
+- ΑΕΚ: Enwsi.gr, AEK-Live, AEK365, ΚΑΕ ΑΕΚ
+- Άρης: Α.Σ. Άρης
+- Ηρακλής: Iraklis1908, ΚΑΕ Ηρακλής
+- Ατρόμητος, Αστέρας Τρίπολης, Λεβαδειακός, Παναιτωλικός, Πανσερραϊκός: τα επίσημα site των ΠΑΕ
+- Περιστέρι, Προμηθέας: τα επίσημα site των ΚΑΕ
 
-Δεν μπήκαν: Sport24 και Contra (μπλοκάρουν τα αυτόματα προγράμματα), SDNA (το RSS δεν δουλεύει σωστά).
+Κάθε site ομάδας εμφανίζεται μόνο στη δική του ομάδα.
+
+Δεν μπήκαν: Sport24 και Contra (μπλοκάρουν τα αυτόματα προγράμματα), SDNA (το RSS δεν δουλεύει σωστά), Basketa και ΠΑΕ ΠΑΟΚ (μπλοκάρουν το GitHub). ΟΦΗ, ΑΕΛ, Βόλος, Κηφισιά και Κολοσσός δεν έχουν site με RSS.
+
+**Εφαρμογή στον browser:** εκτός από το Android, η εφαρμογή ανοίγει και στο `https://<το-όνομά-σας>.github.io/sports-feed/`.
 
 ## Πού αλλάζουν οι ρυθμίσεις
 
