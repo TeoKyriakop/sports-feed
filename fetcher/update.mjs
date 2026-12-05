@@ -9,6 +9,7 @@
 //   data/c/<πακέτο>.json       -> οι ειδήσεις κάθε εκτέλεσης (π.χ. 2026-12-05T10-30)
 //   data/sport/<άθλημα>.json   -> οι πιο πρόσφατες ειδήσεις κάθε αθλήματος
 //   data/team/<ομάδα>.json     -> οι πιο πρόσφατες ειδήσεις κάθε ομάδας
+//   data/extras.json           -> «Το γράφουν N site», φήμες μεταγραφών, «Σε 60''», TV σήμερα, «Δύο όψεις»
 //   data/state.json            -> ό,τι χρειάζεται η επόμενη εκτέλεση (ελεγμένοι σύνδεσμοι, ειδήσεις 36 ωρών)
 
 import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
@@ -17,6 +18,7 @@ import { FEEDS } from "./feeds.js";
 import { SPORT_IDS, TEAMS } from "./sports.js";
 import { selectNew, toReel } from "./build.js";
 import { parseFeed, decode, clean, pageSummary } from "./parse.js";
+import { storyExtras, tvArticles, parseTV, buildDerbies, athensDate } from "./extras.js";
 
 const KEEP_DAYS = 14;       // ημέρες αρχείου
 const SEEN_LIMIT = 15000;   // μνήμη συνδέσμων για να μη διπλο-εμφανίζονται ειδήσεις
@@ -102,6 +104,32 @@ async function main() {
   index.updated = new Date().toISOString();
   await writeJSON(join(dataDir, "index.json"), index);
   await writeJSON(join(dataDir, "teams.json"), teamList());
+
+  // ---------- Επιπλέον: «Το γράφουν N site», φήμες, «Σε 60''», TV, «Δύο όψεις» ----------
+  const byStory = new Map(state.stories.map((s) => [s.id, s]));
+  for (const r of reels) { const st = byStory.get(r.story || r.id); if (st && !st.im && r.image) st.im = r.image; }
+  const prev = await readJSON(join(dataDir, "extras.json"), {});
+  const today = athensDate().iso;
+  let tv = prev.tv && prev.tv.date === today ? prev.tv : { date: today, rows: [] };
+  const arts = tvArticles(items);
+  if (arts.length && !(tv.rows.length >= 5 && tv.url === arts[0].link)) {
+    for (const art of arts.slice(0, 3)) {
+      try {
+        const r = await fetchWithTimeout(art.link, 15000);
+        if (!r.ok) continue;
+        const rows = parseTV(await r.text());
+        if (rows.length >= 5) { tv = { date: today, url: art.link, source: art.feed.name, rows }; break; }
+      } catch {}
+    }
+  }
+  const siteTeams = [...new Set(FEEDS.filter((f) => f.team).map((f) => f.team))];
+  const teamFiles = {};
+  for (const id of siteTeams) teamFiles[id] = await readJSON(join(dataDir, "team", id + ".json"), []);
+  const derbies = buildDerbies(teamFiles, siteTeams);
+  const ex = storyExtras(state.stories);
+  await writeJSON(join(dataDir, "extras.json"), { updated: index.updated, ...ex, tv, derbies });
+  console.log(`TV σήμερα: ${tv.rows.length} μεταδόσεις (${tv.source || "δεν βρέθηκε άρθρο"}) | φήμες: ${ex.rumours.length}` +
+    ` | «Σε 60''»: ${ex.morning.length} | «Δύο όψεις»: ${derbies.length}`);
 
   await writeJSON(join(dataDir, "state.json"), {
     updated: index.updated,
