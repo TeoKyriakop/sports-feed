@@ -1,0 +1,47 @@
+name: Update news (SPORTS FEED)
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # κάθε 30 λεπτά
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: news
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Άνοιγμα του κλάδου gh-pages (ή δημιουργία του την πρώτη φορά)
+        run: |
+          git config user.name "sportsfeed-bot"
+          git config user.email "sportsfeed-bot@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin gh-pages; then
+            git fetch --depth 1 origin gh-pages
+            git worktree add -B gh-pages site origin/gh-pages
+          else
+            git worktree add --orphan -b gh-pages site
+          fi
+
+      - name: Λήψη νέων ειδήσεων
+        run: node fetcher/update.mjs site
+
+      # Ο κλάδος gh-pages κρατά μόνο την τελευταία έκδοση (χωρίς ιστορικό),
+      # ώστε το repository να μη μεγαλώνει κάθε 30 λεπτά.
+      - name: Δημοσίευση
+        working-directory: site
+        run: |
+          git checkout --orphan pages-new
+          git add -A
+          git commit -q -m "Ειδήσεις $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -f origin pages-new:gh-pages
