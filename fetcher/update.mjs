@@ -86,7 +86,8 @@ async function main() {
       await writeJSON(f, [...mine, ...(await readJSON(f, []))].slice(0, SPORT_LIMIT));
     }
     for (const t of TEAMS) {
-      const mine = reels.filter((r) => r.teams && r.teams.includes(t.id));
+      // Ένα site ομάδας εμφανίζεται μόνο στη δική του ομάδα (όχι π.χ. site του Ολυμπιακού στην ΑΕΚ)
+      const mine = reels.filter((r) => (r.teamSite ? r.teamSite === t.id : r.teams && r.teams.includes(t.id)));
       if (!mine.length) continue;
       const f = join(dataDir, "team", t.id + ".json");
       await writeJSON(f, [...mine, ...(await readJSON(f, []))].slice(0, TEAM_LIMIT));
