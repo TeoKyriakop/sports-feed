@@ -36,6 +36,12 @@ jobs:
       - name: Λήψη νέων ειδήσεων
         run: node fetcher/update.mjs site
 
+      # Η εφαρμογή ανοίγει και από τον browser: https://<όνομα>.github.io/<repo>/
+      - name: Εφαρμογή web
+        run: |
+          cp -r app/www/. site/
+          echo '{"dataBase":"./"}' > site/config.json
+
       # Ο κλάδος gh-pages κρατά μόνο την τελευταία έκδοση (χωρίς ιστορικό),
       # ώστε το repository να μη μεγαλώνει κάθε 30 λεπτά.
       - name: Δημοσίευση
