@@ -74,7 +74,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .spinner{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:var(--lime);animation:spin 1s linear infinite;margin:0 auto 14px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .pill{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--safe-top) + 150px);z-index:25;background:var(--lime);color:var(--lime-ink);font-weight:700;font-size:13px;padding:9px 16px;border-radius:20px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
-.swipe-hint{position:absolute;left:0;right:0;bottom:calc(var(--safe-bottom) + 8px);z-index:22;display:flex;justify-content:center;align-items:center;gap:6px;color:var(--ink);font-size:12.5px;font-weight:600;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.6);transition:opacity .35s}
+.swipe-hint{position:absolute;left:0;right:0;bottom:calc(var(--safe-bottom) + 8px);z-index:22;display:flex;justify-content:center;align-items:center;gap:6px;color:var(--ink);font-size:12px;font-weight:600;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.6);opacity:.72;transition:opacity .35s}
 .swipe-hint svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:nudgeUp 1.4s ease-in-out infinite}
 .swipe-hint.h svg{animation-name:nudgeLeft}
 .swipe-hint.off{opacity:0}
@@ -106,6 +106,59 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .sum-save svg{width:22px;height:22px;stroke:var(--text);fill:none;stroke-width:1.8}
 .sum-save.saved{background:var(--lime)}
 .sum-save.saved svg{fill:var(--lime-ink);stroke:var(--lime-ink)}
+
+/* ---------- «Σήμερα»: Σε 60'', TV, φήμες, δύο όψεις ---------- */
+.brand{white-space:nowrap}
+.today-btn{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 12px;border-radius:19px;background:var(--lime);color:var(--lime-ink);font-weight:700;font-size:13.5px}
+.hot{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#ffd166;background:rgba(255,160,40,.16);border:1px solid rgba(255,190,80,.35);padding:3px 8px;border-radius:10px}
+.hub{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.hub button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;color:var(--text);min-height:118px}
+.hub .hi{font-size:26px;line-height:1}
+.hub b{font-family:var(--cond);font-size:19px;font-weight:800}
+.hub small{color:var(--text-soft);font-size:12.5px;line-height:1.35}
+.back{font-size:14px;font-weight:600;color:var(--text-soft);padding:4px 0 6px}
+.li{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:12px 2px;border-bottom:1px solid var(--line);color:var(--text)}
+.li .num{font-family:var(--cond);font-weight:800;font-size:24px;min-width:26px;color:var(--text-soft);line-height:1.05}
+.li .tx{flex:1;min-width:0}
+.li .tt{display:block;font-weight:600;font-size:14.5px;line-height:1.35}
+.li .mm{display:block;font-size:12px;color:var(--text-soft);margin-top:4px}
+.li .th{width:52px;height:52px;border-radius:10px;background:#dde3ea center/cover;flex:none}
+.play-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:14px;background:var(--text);color:var(--paper);font-weight:700;margin:4px 0 6px}
+.therm{display:flex;gap:3px;margin-top:6px;align-items:center}
+.therm i{width:16px;height:6px;border-radius:3px;background:#e3e8ee}
+.therm span{font-size:11.5px;font-weight:700;margin-left:6px}
+.tvrow{display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}
+.tvrow .tm{font-family:var(--cond);font-weight:800;font-size:17px}
+.tvrow .mt{font-weight:600;font-size:14px;line-height:1.3}
+.tvrow .cp{font-size:11.5px;color:var(--text-soft);margin-top:2px}
+.tvrow .ch{font-size:11px;font-weight:700;background:var(--chip);border-radius:8px;padding:5px 7px;text-align:center;max-width:96px}
+.tvrow.mine{background:#f3ffd6;border-radius:10px;padding-left:8px;padding-right:8px}
+.tvrow.past{opacity:.45}
+.fchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:4px 0 6px}
+.fchips button{flex:none;padding:6px 11px;border-radius:14px;background:var(--chip);font-size:12.5px;font-weight:600;color:var(--text)}
+.fchips button.on{background:var(--text);color:var(--paper)}
+.derby{border:1px solid var(--line);border-radius:16px;background:#fff;padding:12px;margin:10px 0}
+.derby .vs{font-family:var(--cond);font-weight:800;font-size:20px;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.derby .cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.derby .side-h{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;display:flex;align-items:center;gap:6px;margin-bottom:4px;color:var(--text-soft)}
+.derby .art{display:block;width:100%;text-align:left;font-size:13px;line-height:1.35;font-weight:600;padding:7px 0;border-top:1px solid var(--line);color:var(--text)}
+.derby .art small{display:block;font-weight:500;color:var(--text-soft);font-size:11px;margin-top:2px}
+.empty{color:var(--text-soft);font-size:14px;padding:18px 2px;line-height:1.5}
+
+/* Αναπαραγωγή «Σε 60''» */
+.play{position:fixed;inset:0;z-index:80;background:#000}
+.play .pbg{position:absolute;inset:0;background:#151c26 center/cover;transition:background-image .2s}
+.play .shade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.55),rgba(0,0,0,0) 25%,rgba(0,0,0,.25) 45%,rgba(0,0,0,.95) 80%)}
+.play .bars{position:absolute;top:calc(var(--safe-top) + 10px);left:10px;right:10px;display:flex;gap:4px;z-index:3}
+.play .bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+.play .bars i b{display:block;height:100%;width:0;background:#fff}
+.play .ptop{position:absolute;top:calc(var(--safe-top) + 22px);left:14px;right:10px;display:flex;align-items:center;z-index:3}
+.play .ptop .brand{font-size:20px}
+.play .pbody{position:absolute;left:0;right:0;bottom:calc(var(--safe-bottom) + 30px);padding:0 18px;z-index:3}
+.play .pnum{font-family:var(--cond);font-weight:800;font-size:54px;color:var(--lime);line-height:1}
+.play h2{font-family:var(--cond);font-weight:800;font-size:clamp(25px,7vw,36px);line-height:1.12;margin:8px 0 10px}
+.play .ptap{position:absolute;top:80px;bottom:200px;width:40%;z-index:2}
+.play .ptap.l{left:0}.play .ptap.r{right:0}
 </style>
 </head>
 <body>
@@ -115,6 +168,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
     <div class="row">
       <div class="brand">Sports <b>Feed</b></div>
       <div class="spacer"></div>
+      <button class="today-btn" id="todayBtn">⚡ Σήμερα</button>
       <button class="icon-btn" id="layoutBtn" aria-label="Διάταξη"></button>
       <button class="icon-btn" id="archiveBtn" aria-label="Αρχείο">
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
@@ -131,6 +185,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 </section>
 
 <div class="sheet-wrap hidden" id="sheet"><div class="sheet" id="sheetBody"></div></div>
+
+<section class="play hidden" id="play">
+  <div class="pbg" id="pBg"></div><div class="shade"></div>
+  <div class="bars" id="pBars"></div>
+  <div class="ptop"><div class="brand">Σε <b>60''</b></div><div class="spacer"></div>
+    <button class="icon-btn" id="pClose" aria-label="Κλείσιμο"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ptap l" id="pPrev"></div><div class="ptap r" id="pNext"></div>
+  <div class="pbody" id="pBody"></div>
+</section>
 
 <script>
 (() => {
@@ -160,6 +223,7 @@ const S = {
   team: store.get("team", null),        // id ομάδας ή null
   teams: store.get("teams", []),        // λίστα ομάδων (από το data/teams.json)
   saved: store.get("saved", {}),
+  extras: store.get("extras", null),    // data/extras.json: μετρήσεις, φήμες, Σε 60'', TV, δύο όψεις
   list: [],                             // οι ειδήσεις της τρέχουσας ροής (πριν την ταξινόμηση)
   chunks: null, nextChunk: 0, startChunk: 0, loading: false, done: false,
   base: "", demo: false,
@@ -186,6 +250,10 @@ async function getJSON(path, ms = 15000){
 async function loadTeams(){
   if(S.demo){ S.teams = DEMO_TEAMS; return; }
   try{ S.teams = await getJSON("data/teams.json"); store.set("teams", S.teams); }catch{}
+}
+async function loadExtras(){
+  if(S.demo){ S.extras = null; return; }
+  try{ S.extras = await getJSON("data/extras.json"); store.set("extras", S.extras); }catch{}
 }
 
 /* ------------------------------------------------------------ */
@@ -305,6 +373,16 @@ function tagsHTML(r){
     ${r.teamSite ? `<span class="tag site">Site ομάδας</span>` : ""}
   </div>`;
 }
+// «Το γράφουν N site»: πόσα site έγραψαν την ίδια είδηση
+function hotHTML(r){
+  const n = (S.extras?.counts || {})[r.story || r.id];
+  return n >= 2 ? `<span class="hot">🔥 Το γράφουν ${n} site</span>` : "";
+}
+// «Δύο όψεις» για είδηση που αφορά δύο ομάδες με δικά τους site
+function derbyFor(r){
+  const t = r.teams || [];
+  return t.length >= 2 ? (S.extras?.derbies || []).find(d => t.includes(d.a) && t.includes(d.b)) : null;
+}
 function reelHTML(r){
   const sp = SPORTS[r.sport] || SPORTS.football;
   const bg = r.image
@@ -316,9 +394,10 @@ function reelHTML(r){
       ${tagsHTML(r)}
       <h2>${esc(r.title)}</h2>
       ${r.excerpt ? `<p>${esc(r.excerpt)}</p>` : ""}
-      <div class="meta"><b>${esc(r.source)}</b><span>·</span><span>${ago(r.published)}</span></div>
+      <div class="meta"><b>${esc(r.source)}</b><span>·</span><span>${ago(r.published)}</span>${hotHTML(r)}</div>
       <div class="actions">
         <button class="read light" data-sum="${esc(r.id)}">Περίληψη</button>
+        ${derbyFor(r) ? `<button class="read light" data-derby="${esc(derbyFor(r).a + "|" + derbyFor(r).b)}">⚔️ Δύο όψεις</button>` : ""}
         ${r.url ? `<button class="read" data-open="${esc(r.url)}">Διάβασε την είδηση →</button>` : ""}
       </div>
     </div>
@@ -379,12 +458,13 @@ function updateSubLabel(){
   $("subLabel").textContent = label;
 }
 
-// «Σύρε για περισσότερα»: μέχρι ο χρήστης να σύρει σε 2 διαφορετικά ανοίγματα της εφαρμογής
+// «Σύρε για περισσότερα»: διακριτικά σε κάθε reel, εκτός από το τελευταίο
 function updateHint(){
   const el = $("swipeHint"), feed = $("feed"), horiz = S.layout === "horizontal";
   const pos = horiz ? feed.scrollLeft : feed.scrollTop;
-  if(!S.swiped && pos > 60){ S.swiped = true; store.set("swipeSessions", store.get("swipeSessions", 0) + 1); }
-  const show = store.get("swipeSessions", 0) < 2 && !S.swiped && S.sport !== "saved" && visible().length > 1 && pos < 30;
+  const size = (horiz ? feed.clientWidth : feed.clientHeight) || 1;
+  const n = visible().length;
+  const show = S.sport !== "saved" && n > 1 && Math.round(pos / size) < n - 1;
   if(el.dataset.k !== S.layout){
     el.dataset.k = S.layout;
     el.innerHTML = (horiz ? `<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>` : `<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>`) +
@@ -509,6 +589,7 @@ $("feed").onclick = async (e) => {
   const sm = e.target.closest("[data-sum]"); if(sm) return openSummary(findReel(sm.dataset.sum));
   const s = e.target.closest("[data-save]");
   if(s){ toggleSave(s.dataset.save); if(S.sport === "saved") renderFeed(true); return; }
+  const dv = e.target.closest("[data-derby]"); if(dv) return openDerbies(dv.dataset.derby);
   const sh = e.target.closest("[data-share]");
   if(sh){
     const r = findReel(sh.dataset.share); if(!r) return;
@@ -543,6 +624,11 @@ $("sheet").onclick = (e) => {
   if(sv){ toggleSave(sv.dataset.save); if(S.sport === "saved") renderFeed(true); return; }
   const p = e.target.closest("[data-pick]");
   if(p){ $("sheet").classList.add("hidden"); return selectTeam(p.dataset.pick); }
+  const f = e.target.closest("[data-feat]"); if(f) return FEATS[f.dataset.feat]();
+  if(e.target.closest("[data-back]")) return openToday();
+  if(e.target.closest("[data-play]")) return startPlay();
+  const ts = e.target.closest("[data-tvsp]"); if(ts) return openTV(ts.dataset.tvsp);
+  const dv = e.target.closest("[data-derby]"); if(dv) return openDerbies(dv.dataset.derby);
   const d = e.target.closest("[data-day]");
   if(d){
     $("sheet").classList.add("hidden");
@@ -553,13 +639,148 @@ $("sheet").onclick = (e) => {
 };
 // Κουμπί «πίσω» του Android
 try{ window.Capacitor?.Plugins?.App?.addListener("backButton", () => {
+  if(P) return stopPlay();
   if(!$("sheet").classList.contains("hidden")) return $("sheet").classList.add("hidden");
   window.Capacitor.Plugins.App.exitApp();
 }); }catch{}
 
+/* ------------------------------------------------------------ */
+/* «Σήμερα»: Σε 60'', TV, θερμόμετρο μεταγραφών, δύο όψεις        */
+/* ------------------------------------------------------------ */
+const athens = (o) => new Intl.DateTimeFormat("en-CA", { timeZone:"Europe/Athens", ...o }).format(new Date());
+const todayIso = () => athens({ year:"numeric", month:"2-digit", day:"2-digit" });
+const nowMin = () => { const [h, m] = athens({ hour:"2-digit", minute:"2-digit", hourCycle:"h23" }).split(":"); return +h * 60 + +m; };
+const teamName = (id) => teamById(id)?.name || id;
+const teamDot = (id) => `<i class="dot" style="background:${teamById(id)?.color || "#888"}"></i>`;
+const BACK = `<button class="back" data-back>‹ Σήμερα</button>`;
+const CLOSE = `<button class="done" id="doneBtn">Κλείσιμο</button>`;
+function showSheet(html){
+  $("sheetBody").innerHTML = html;
+  $("sheet").classList.remove("hidden");
+  $("sheetBody").scrollTop = 0;
+}
+const noData = (t) => `<div class="empty">${S.demo ? "Δεν υπάρχει στο δείγμα περιεχομένου." : t}</div>`;
+
+function openToday(){
+  const ex = S.extras || {};
+  const tvN = ex.tv?.date === todayIso() ? ex.tv.rows.length : 0;
+  const tile = (k, icon, title, text) => `<button data-feat="${k}"><span class="hi">${icon}</span><b>${title}</b><small>${text}</small></button>`;
+  showSheet(`<h3>Σήμερα</h3><div class="sub">Τα σημαντικά της ημέρας με μια ματιά.</div><div class="hub">
+    ${tile("morning", "⏱️", "Σε 60''", "Τα 10 θέματα που γράφουν τα περισσότερα site")}
+    ${tile("tv", "📺", "Στην TV", tvN ? `${tvN} μεταδόσεις σήμερα: ώρα και κανάλι` : "Ποιο ματς, τι ώρα, σε ποιο κανάλι")}
+    ${tile("rumours", "🌡️", "Θερμόμετρο μεταγραφών", "Όσο περισσότερα site τη γράφουν, τόσο πιο «καυτή» η φήμη")}
+    ${tile("derbies", "⚔️", "Δύο όψεις", "Τι γράφουν τα site κάθε ομάδας για το ντέρμπι")}
+  </div>${CLOSE}`);
+}
+$("todayBtn").onclick = openToday;
+
+// ---- Σε 60'' ----
+function openMorning(){
+  const list = S.extras?.morning || [];
+  showSheet(BACK + `<h3>Σε 60''</h3><div class="sub">Τα θέματα που έγραψαν τα περισσότερα site τις τελευταίες 24 ώρες.</div>` +
+    (list.length
+      ? `<button class="play-btn" data-play>▶ Δες τα σε 60''</button>` + list.map((s, i) => `<button class="li" data-open="${esc(s.url)}">
+          <span class="num">${i + 1}</span>
+          <span class="tx"><span class="tt">${esc(s.title)}</span><span class="mm">🔥 ${s.n} site · ${esc(s.source)} · ${ago(s.t)}</span></span>
+          ${s.image ? `<span class="th" style="background-image:url('${esc(s.image)}')"></span>` : ""}</button>`).join("")
+      : noData("Δεν υπάρχουν ακόμα αρκετές ειδήσεις. Δοκίμασε σε λίγο.")) + CLOSE);
+}
+
+// Αναπαραγωγή: 10 θέματα × 6 δευτερόλεπτα
+const DUR = 6000;
+let P = null;
+function startPlay(){
+  const list = S.extras?.morning || []; if(!list.length) return;
+  $("sheet").classList.add("hidden");
+  P = { list, i:0, t:null };
+  $("pBars").innerHTML = list.map(() => "<i><b></b></i>").join("");
+  $("play").classList.remove("hidden");
+  showPlay(0);
+}
+function showPlay(i){
+  if(!P) return;
+  if(i < 0) i = 0;
+  if(i >= P.list.length) return stopPlay();
+  P.i = i;
+  const s = P.list[i], sp = SPORTS[s.sport] || SPORTS.football;
+  $("pBg").style.background = s.image ? `#151c26 center/cover url("${String(s.image).replace(/"/g, "%22")}")` : sp.grad;
+  [...$("pBars").children].forEach((bar, k) => {
+    const b = bar.firstChild;
+    b.style.transition = "none"; b.style.width = k < i ? "100%" : "0";
+    if(k === i){ void b.offsetWidth; b.style.transition = `width ${DUR}ms linear`; b.style.width = "100%"; }
+  });
+  $("pBody").innerHTML = `<div class="pnum">${i + 1}</div>${tagsHTML(s)}<h2>${esc(s.title)}</h2>
+    <div class="meta"><b>${esc(s.source)}</b><span>·</span><span>${ago(s.t)}</span><span class="hot">🔥 Το γράφουν ${s.n} site</span></div>
+    <div class="actions"><button class="read" data-open="${esc(s.url)}">Διάβασε την είδηση →</button></div>`;
+  const next = P.list[i + 1]; if(next?.image) new Image().src = next.image;   // να είναι έτοιμη η επόμενη εικόνα
+  clearTimeout(P.t);
+  P.t = setTimeout(() => showPlay(P && P.i + 1), DUR);
+}
+function stopPlay(){ if(P) clearTimeout(P.t); P = null; $("play").classList.add("hidden"); }
+$("pClose").onclick = stopPlay;
+$("pPrev").onclick = () => P && showPlay(P.i - 1);
+$("pNext").onclick = () => P && showPlay(P.i + 1);
+$("pBody").onclick = (e) => { const o = e.target.closest("[data-open]"); if(o){ stopPlay(); openUrl(o.dataset.open); } };
+
+// ---- Στην TV ----
+function openTV(sp){
+  if(sp === undefined) sp = S.sport && S.sport !== "saved" ? S.sport : "";
+  const tv = S.extras?.tv;
+  const all = tv && tv.date === todayIso() ? tv.rows : [];
+  const rows = all.filter(r => !sp || r.sport === sp);
+  const now = nowMin();
+  const chips = `<div class="fchips"><button class="${!sp ? "on" : ""}" data-tvsp="">Όλα (${all.length})</button>` +
+    Object.entries(SPORTS).map(([id, s]) => { const n = all.filter(r => r.sport === id).length;
+      return n ? `<button class="${sp === id ? "on" : ""}" data-tvsp="${id}">${s.em} ${s.name} (${n})</button>` : ""; }).join("") + `</div>`;
+  const row = (r) => {
+    const [h, m] = r.time.split(":"), past = +h * 60 + +m + 120 < now;
+    const mine = S.team && (r.teams || []).includes(S.team);
+    return `<div class="tvrow ${mine ? "mine" : ""} ${past ? "past" : ""}"><div class="tm">${esc(r.time)}</div>
+      <div><div class="mt">${(SPORTS[r.sport] || SPORTS.football).em} ${esc(r.home)} – ${esc(r.away)}</div>${r.comp ? `<div class="cp">${esc(r.comp)}</div>` : ""}</div>
+      <div class="ch">${esc(r.ch)}</div></div>`;
+  };
+  showSheet(BACK + `<h3>Σήμερα στην TV</h3><div class="sub">Ποιο ματς, τι ώρα, σε ποιο κανάλι.${S.team ? ` Με πράσινο: ${esc(teamName(S.team))}.` : ""}</div>` +
+    (all.length ? chips + (rows.length ? rows.map(row).join("") : `<div class="empty">Δεν υπάρχουν μεταδόσεις για αυτό το άθλημα σήμερα.</div>`) +
+      (tv.url ? `<div class="sub" style="margin-top:12px">Πηγή: <button data-open="${esc(tv.url)}" style="text-decoration:underline">${esc(tv.source)}</button></div>` : "")
+      : noData("Το πρόγραμμα της ημέρας δεν έχει δημοσιευτεί ακόμα. Συνήθως βγαίνει νωρίς το πρωί.")) + CLOSE);
+}
+
+// ---- Θερμόμετρο μεταγραφών ----
+const HEAT = [[1, "Ψίθυρος", "#60a5fa"], [2, "Χλιαρό", "#eab308"], [3, "Ζεσταίνεται", "#f97316"], [5, "Καυτό", "#ef4444"], [7, "Πολύ καυτό", "#b91c1c"]];
+function thermHTML(n){
+  let lvl = 0; HEAT.forEach((h, k) => { if(n >= h[0]) lvl = k; });
+  const [, label, color] = HEAT[lvl];
+  return `<span class="therm">${HEAT.map((h, k) => `<i style="${k <= lvl ? `background:${color}` : ""}"></i>`).join("")}<span style="color:${color}">${label} · ${n} site</span></span>`;
+}
+function openRumours(){
+  let list = S.extras?.rumours || [];
+  if(S.team) list = [...list.filter(r => (r.teams || []).includes(S.team)), ...list.filter(r => !(r.teams || []).includes(S.team))];
+  showSheet(BACK + `<h3>Θερμόμετρο μεταγραφών</h3><div class="sub">Οι φήμες των τελευταίων 36 ωρών. Όσο περισσότερα site γράφουν την ίδια φήμη, τόσο πιο «καυτή» είναι.${S.team ? ` Πρώτα: ${esc(teamName(S.team))}.` : ""}</div>` +
+    (list.length ? list.map(r => `<button class="li" data-open="${esc(r.url)}">
+        <span class="tx"><span class="tt">${esc(r.title)}</span><span class="mm">${esc(r.source)} · ${ago(r.t)}</span>${thermHTML(r.n)}</span>
+        ${r.image ? `<span class="th" style="background-image:url('${esc(r.image)}')"></span>` : ""}</button>`).join("")
+      : noData("Δεν υπάρχουν φήμες αυτή τη στιγμή.")) + CLOSE);
+}
+
+// ---- Δύο όψεις ----
+function openDerbies(key){
+  let list = S.extras?.derbies || [];
+  if(key) list = list.filter(d => d.a + "|" + d.b === key);
+  else if(S.team) list = [...list.filter(d => d.a === S.team || d.b === S.team), ...list.filter(d => d.a !== S.team && d.b !== S.team)];
+  const side = (id, arts) => `<div><div class="side-h">${teamDot(id)}Site ${esc(teamName(id))}</div>` +
+    arts.map(a => `<button class="art" data-open="${esc(a.url)}">${esc(a.title)}<small>${esc(a.source)} · ${ago(a.published)}</small></button>`).join("") + `</div>`;
+  showSheet((key ? "" : BACK) + `<h3>Δύο όψεις</h3><div class="sub">Τι γράφουν τα site κάθε ομάδας για τον αντίπαλο, δίπλα δίπλα.</div>` +
+    (list.length ? list.map(d => `<div class="derby"><div class="vs">${teamDot(d.a)}${esc(teamName(d.a))} <span style="color:var(--text-soft)">⚔️</span> ${teamDot(d.b)}${esc(teamName(d.b))}</div>
+        <div class="cols">${side(d.a, d.A)}${side(d.b, d.B)}</div></div>`).join("")
+      : noData("Αυτή τη στιγμή δεν υπάρχει ντέρμπι που να το γράφουν τα site και των δύο ομάδων.")) + CLOSE);
+}
+const FEATS = { morning:openMorning, tv:() => openTV(), rumours:openRumours, derbies:() => openDerbies() };
+
 // Νέες ειδήσεις όσο η εφαρμογή είναι ανοιχτή
 async function checkNew(){
-  if(S.demo || document.hidden || S.sport === "saved" || S.loading) return;
+  if(S.demo || document.hidden) return;
+  loadExtras();
+  if(S.sport === "saved" || S.loading) return;
   try{
     let fresh = 0;
     if(!S.sport && !S.team){
@@ -609,7 +830,7 @@ function demoReels(){
 (async function init(){
   renderLayoutBtn(); renderSports(); renderTeams();
   await loadConfig();
-  await loadTeams();
+  await Promise.all([loadTeams(), loadExtras()]);
   if(S.team && !teamById(S.team)) S.team = null;
   renderTeams();
   await reload();
