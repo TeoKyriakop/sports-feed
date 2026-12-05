@@ -51,7 +51,8 @@ export function sameStory(a, b, common = new Set()) {
 
 const disjoint = (a, b) => a.length && b.length && !a.some((x) => b.includes(x));
 
-// stories: [{ id, k:[ρίζες], sp:άθλημα, tm:[ομάδες], n:γενικά site, tn:site ομάδων, s:[πηγές], t:χρόνος }]
+// stories: [{ id, k:[ρίζες], sp:άθλημα, tm:[ομάδες], n:γενικά site, tn:site ομάδων, s:[πηγές που δείχνουμε],
+//             a:[όλες οι πηγές], h:τίτλος, u:σύνδεσμος, im:εικόνα, t:χρόνος }]
 // item: { id, title, feed, sport, teams }
 // Επιστρέφει { keep:boolean, story:id }
 export function checkStory(stories, item, now = Date.now(), common) {
@@ -62,6 +63,9 @@ export function checkStory(stories, item, now = Date.now(), common) {
     if (st.sp && item.sport && st.sp !== item.sport) continue;
     if (disjoint(st.tm || [], item.teams || [])) continue;
     if (!sameStory(sig, st.k, common)) continue;
+    // a: όλα τα site που έγραψαν την είδηση (και όσα δεν δείχνουμε), για το «Το γράφουν N site»
+    if (!st.a) st.a = [...st.s];
+    if (!st.a.includes(src)) st.a.push(src);
     if (st.s.includes(src)) return { keep: false, story: st.id };
     if (teamSite) {
       if ((st.tn || 0) >= MAX_TEAM_SITE) return { keep: false, story: st.id };
@@ -73,7 +77,9 @@ export function checkStory(stories, item, now = Date.now(), common) {
     st.s.push(src);
     return { keep: true, story: st.id };
   }
-  stories.push({ id: item.id, k: sig, sp: item.sport, tm: item.teams || [], n: teamSite ? 0 : 1, tn: teamSite ? 1 : 0, s: [src], t: now });
+  // h, u: τίτλος και σύνδεσμος της πρώτης δημοσίευσης (για το «πρωινό» και τις φήμες)
+  stories.push({ id: item.id, k: sig, sp: item.sport, tm: item.teams || [], n: teamSite ? 0 : 1, tn: teamSite ? 1 : 0,
+    s: [src], a: [src], h: item.title, u: item.link, t: now });
   return { keep: true, story: item.id };
 }
 
