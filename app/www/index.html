@@ -73,6 +73,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .end{height:100%;min-height:100%;width:100%;flex:none;scroll-snap-align:start;display:grid;place-items:center;text-align:center;padding:40px;color:var(--muted);line-height:1.5}
 .spinner{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:var(--lime);animation:spin 1s linear infinite;margin:0 auto 14px}
 @keyframes spin{to{transform:rotate(360deg)}}
+.ptr{position:absolute;left:50%;top:calc(var(--safe-top) + 110px);z-index:26;width:42px;height:42px;margin-left:-21px;border-radius:50%;background:var(--lime);color:var(--lime-ink);display:grid;place-items:center;font-weight:800;font-size:20px;box-shadow:0 6px 20px rgba(0,0,0,.45);opacity:0;transform:translateY(-60px);pointer-events:none}
+.ptr span{display:block;transition:transform .15s}
+.ptr.ready span{transform:rotate(180deg)}
+.ptr.busy span{animation:spin .8s linear infinite}
+.ptr.anim{transition:transform .25s,opacity .25s}
 .pill{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--safe-top) + 150px);z-index:25;background:var(--lime);color:var(--lime-ink);font-weight:700;font-size:13px;padding:9px 16px;border-radius:20px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 .swipe-hint{position:absolute;left:0;right:0;bottom:calc(var(--safe-bottom) + 8px);z-index:22;display:flex;justify-content:center;align-items:center;gap:6px;color:var(--ink);font-size:12px;font-weight:600;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.6);opacity:.72;transition:opacity .35s}
 .swipe-hint svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:nudgeUp 1.4s ease-in-out infinite}
@@ -188,6 +193,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 
   <main class="feed" id="feed"></main>
   <div class="pill hidden" id="newPill"></div>
+  <div class="ptr" id="ptr"><span>↓</span></div>
   <div class="swipe-hint off" id="swipeHint"></div>
 </section>
 
@@ -828,7 +834,57 @@ async function checkNew(){
     $("newPill").classList.toggle("hidden", !fresh);
   }catch{}
 }
-$("newPill").onclick = () => { $("newPill").classList.add("hidden"); S.startChunk = 0; reload(); };
+// Ανανέωση από την αρχή (κουμπί «Νέες ειδήσεις», τράβηγμα προς τα κάτω, επιστροφή στην εφαρμογή)
+async function refresh(){
+  $("newPill").classList.add("hidden");
+  S.startChunk = 0;
+  loadExtras();
+  await reload();
+}
+$("newPill").onclick = refresh;
+
+// Τράβηγμα προς τα κάτω για ανανέωση (όταν είμαστε στην πρώτη είδηση)
+(function pullToRefresh(){
+  const feed = $("feed"), ptr = $("ptr"), arrow = ptr.firstElementChild, LIMIT = 70;
+  let y0 = null, x0 = 0, dy = 0, busy = false;
+  const atTop = () => feed.scrollTop <= 0 && (S.layout === "vertical" || feed.scrollLeft <= 0);
+  const show = (d, cls) => {
+    ptr.className = "ptr" + (cls ? " " + cls : "");
+    ptr.style.opacity = Math.min(1, d / LIMIT);
+    ptr.style.transform = `translateY(${Math.min(d, 110) - 60}px)`;
+  };
+  const hide = () => { ptr.className = "ptr anim"; ptr.style.opacity = 0; ptr.style.transform = "translateY(-60px)"; };
+  feed.addEventListener("touchstart", (e) => {
+    if(busy || e.touches.length !== 1 || !atTop() || S.sport === "saved") { y0 = null; return; }
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0;
+  }, { passive:true });
+  feed.addEventListener("touchmove", (e) => {
+    if(y0 === null) return;
+    const t = e.touches[0], d = t.clientY - y0;
+    if(d <= 0 || Math.abs(t.clientX - x0) > d || !atTop()){ if(dy) hide(); y0 = null; dy = 0; return; }
+    dy = d * 0.55;
+    arrow.textContent = "↓";
+    show(dy, dy >= LIMIT ? "ready" : "");
+  }, { passive:true });
+  feed.addEventListener("touchend", async () => {
+    if(y0 === null) return;
+    y0 = null;
+    if(dy < LIMIT){ hide(); dy = 0; return; }
+    busy = true; arrow.textContent = "↻"; show(LIMIT, "anim busy");
+    try{ await refresh(); } finally { busy = false; dy = 0; hide(); }
+  });
+})();
+
+// Επιστροφή στην εφαρμογή: αν έλειπες πάνω από 3 λεπτά, φέρνουμε τα πιο πρόσφατα
+let hiddenAt = 0;
+function onHide(){ if(!hiddenAt) hiddenAt = Date.now(); }
+function onShow(){
+  if(document.hidden) return;
+  const away = hiddenAt ? Date.now() - hiddenAt : 0;
+  hiddenAt = 0;
+  if(away >= 3 * 60 * 1000 && S.sport !== "saved" && !S.demo && $("sheet").classList.contains("hidden")) refresh();
+  else checkNew();
+}
 
 /* ------------------------------------------------------------ */
 /* Δείγμα (όταν δεν έχει οριστεί dataBase στο config.json)       */
@@ -866,7 +922,9 @@ function demoReels(){
   await reload();
   setTimeout(showTodayHint, 800);
   setInterval(checkNew, 10 * 60 * 1000);
-  document.addEventListener("visibilitychange", () => { if(!document.hidden) checkNew(); });
+  document.addEventListener("visibilitychange", () => { document.hidden ? onHide() : onShow(); });
+  document.addEventListener("pause", onHide);    // Capacitor (Android)
+  document.addEventListener("resume", () => setTimeout(onShow, 50));
 })();
 })();
 </script>
