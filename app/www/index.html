@@ -922,11 +922,59 @@ async function liveBasket(){
   return out;
 }
 
+// Basket League: η σελίδα αποτελεσμάτων του ΕΣΑΚΕ (χωρίς CORS, οπότε μόνο με native αίτημα στην εφαρμογή)
+const GBL_NAMES = [["ΟΛΥΜΠΙΑΚΟΣ", "olympiacos"], ["ΠΑΝΑΘΗΝΑΙΚΟΣ", "panathinaikos"], ["ΑΕΚ", "aek"], ["ΠΑΟΚ", "paok"], ["ΑΡΗΣ", "Άρης"],
+  ["ΠΕΡΙΣΤΕΡΙ", "Περιστέρι"], ["ΠΡΟΜΗΘΕΑΣ", "Προμηθέας"], ["ΚΟΛΟΣΣΟΣ", "Κολοσσός"], ["ΗΡΑΚΛΗΣ", "Ηρακλής"], ["ΠΑΝΙΩΝΙΟΣ", "Πανιώνιος"],
+  ["ΚΑΡΔΙΤΣΑ", "Καρδίτσα"], ["ΜΑΡΟΥΣΙ", "Μαρούσι"], ["ΜΥΚΟΝΟΣ", "Μύκονος"], ["ΛΑΥΡΙΟ", "Λαύριο"], ["ΔΟΞΑ", "Δόξα Λευκάδας"], ["VIKOS", "Βίκος"], ["ΑΠΟΛΛΩΝ", "Απόλλων Πάτρας"]];
+const GR_MON = ["ΙΑΝ", "ΦΕΒ", "ΜΑΡ", "ΑΠΡ", "ΜΑΙ", "ΙΟΥΝ", "ΙΟΥΛ", "ΑΥΓ", "ΣΕΠ", "ΟΚΤ", "ΝΟΕ", "ΔΕΚ"];
+const grUp = (s) => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+function athensTime(y, mo, d, h, mi){
+  let t = Date.UTC(y, mo, d, h, mi) - 2 * 3600e3;
+  const hh = +new Intl.DateTimeFormat("en-GB", { timeZone:"Europe/Athens", hour:"2-digit", hourCycle:"h23" }).format(new Date(t));
+  if(hh !== h) t -= 3600e3;   // θερινή ώρα (UTC+3)
+  return t;
+}
+async function gblHTML(){
+  const http = window.Capacitor?.Plugins?.CapacitorHttp;
+  if(!http) throw new Error("no native http");
+  const r = await http.request({ url:"https://www.esake.gr/el/action/EsakeResults", method:"GET", responseType:"text", connectTimeout:12000, readTimeout:12000 });
+  return typeof r.data === "string" ? r.data : "";
+}
+function parseGBL(html){
+  const doc = new DOMParser().parseFromString(html, "text/html"), now = new Date(), out = [];
+  for(const g of doc.querySelectorAll(".esake-program-game")){
+    const when = [...g.querySelectorAll(".esake-program-game-info")].find(x => x.querySelector('img[src*="clock"]'));
+    const m = grUp(when?.textContent).match(/(\d{1,2})\s+([Α-Ω]+)\S*\s*-\s*(\d{1,2}):(\d{2})/);
+    if(!m) continue;
+    const mo = GR_MON.findIndex(x => m[2].startsWith(x.slice(0, 3)) && (x.length < 4 || m[2].startsWith(x)));
+    if(mo < 0) continue;
+    let y = now.getFullYear();
+    if(mo - now.getMonth() > 6) y--; else if(now.getMonth() - mo > 6) y++;
+    const t = athensTime(y, mo, +m[1], +m[3], +m[4]);
+    const cols = g.querySelectorAll(".esake-program-game-final-score > div");
+    if(cols.length < 3) continue;
+    const side = (c) => { const sp = c.querySelector("span"), img = c.querySelector("img");
+      const name = (sp?.innerHTML || "").replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+      const up = grUp(name), hit = GBL_NAMES.find(([k]) => up.includes(k));
+      const team = hit && teamById(hit[1]) ? hit[1] : null, nice = hit && !team ? hit[1] : name;
+      return { name:nice, full:nice, logo:img ? new URL(img.getAttribute("src"), "https://www.esake.gr").href : "", team }; };
+    const home = side(cols[0]), away = side(cols[2]);
+    const sc = (cols[1].textContent || "").match(/(\d+)\s*-\s*(\d+)/);
+    if(sc){ home.score = sc[1]; away.score = sc[2]; }
+    const id = (g.querySelector('a[href*="idgame="]')?.getAttribute("href") || "").match(/idgame=(\w+)/)?.[1] || `${t}${home.name}`;
+    const ago = Date.now() - t, state = ago > 2.2 * 3600e3 ? (sc ? "done" : "pre") : ago >= 0 ? "live" : "pre";
+    out.push({ id:"g" + id, sport:"basket", comp:"Basket League", rank:19, t, state, clock:state === "live" ? "Σε εξέλιξη" : "", home, away });
+  }
+  return out;
+}
+async function liveGBL(){ try{ return parseGBL(await gblHTML()); }catch{ return []; } }
+
 async function loadLive(){
-  const [f, b] = await Promise.all([liveFootball(), liveBasket()]);
+  const [f, b0, gb] = await Promise.all([liveFootball(), liveBasket(), liveGBL()]);
+  const b = [...b0, ...gb];
   const seen = new Set(), now = Date.now();
   const all = [...f, ...b].filter(m => !seen.has(m.id) && seen.add(m.id) && !m.postponed);
-  for(const m of all){ m.home.team = liveTeam(m.home.full || m.home.name); m.away.team = liveTeam(m.away.full || m.away.name); }
+  for(const m of all){ m.home.team ||= liveTeam(m.home.full || m.home.name); m.away.team ||= liveTeam(m.away.full || m.away.name); }
   // Ελληνικές ομάδες (και η ομάδα του χρήστη) πρώτες
   const prio = (m) => { const ids = [m.home.team, m.away.team];
     return (S.team && ids.includes(S.team) ? 0 : 10) + (ids.some(id => id && teamById(id)?.group === "gr") ? 0 : 5) + m.rank / 100; };
@@ -960,7 +1008,7 @@ function matchHTML(m){
 function renderLive(){
   if($("sheet").classList.contains("hidden") || !$("sheetBody").querySelector("[data-live]")) return;
   const d = liveData;
-  let html = `<div data-live><h3>Live</h3><div class="sub">Ποδόσφαιρο και EuroLeague/EuroCup. Πάτα έναν αγώνα για τις ειδήσεις της ομάδας.</div>`;
+  let html = `<div data-live><h3>Live</h3><div class="sub">Ποδόσφαιρο, Basket League και EuroLeague/EuroCup. Πάτα έναν αγώνα για τις ειδήσεις της ομάδας.</div>`;
   if(!d) html += `<div class="empty" style="text-align:center"><div class="spinner"></div>Φόρτωση αγώνων…</div>`;
   else if(!d.ok) html += `<div class="empty">Δεν ήταν δυνατή η φόρτωση των αγώνων. Έλεγξε τη σύνδεση και δοκίμασε ξανά.</div>`;
   else {
