@@ -969,12 +969,46 @@ function parseGBL(html){
 }
 async function liveGBL(){ try{ return parseGBL(await gblHTML()); }catch{ return []; } }
 
+// FIBA (Champions League, Europe Cup): τα δεδομένα αγώνων είναι μέσα στις επίσημες σελίδες (ανανέωση ~4 λεπτά)
+const FIBA_COMPS = [["https://www.championsleague.basketball/en/games", "Champions League"],
+  ["https://www.fiba.basketball/en/events/fiba-europe-cup-26-27/games", "FIBA Europe Cup"]];
+async function nativeText(url){
+  const http = window.Capacitor?.Plugins?.CapacitorHttp;
+  if(!http) throw new Error("no native http");
+  const r = await http.request({ url, method:"GET", responseType:"text", connectTimeout:15000, readTimeout:15000 });
+  return typeof r.data === "string" ? r.data : "";
+}
+function parseFIBA(html, comp, rank){
+  const txt = html.replace(/\\"/g, '"'), out = [], seen = new Set(), now = Date.now();
+  for(const ch of txt.split('{"gameId":').slice(1)){
+    const id = ch.match(/^\d+/)?.[0], g = (re) => ch.match(re)?.[1];
+    const t = Date.parse((g(/"gameDateTimeUTC":"([^"]+)"/) || "") + "Z");
+    if(!id || seen.has(id) || !t || t < now - 12 * 3600e3 || t > now + 12 * 3600e3) continue;
+    seen.add(id);
+    if(g(/"isPostponed":(true)/)) continue;
+    const team = (k) => { const m = ch.match(new RegExp(`"${k}":\\{[^}]*?"officialName":"([^"]*)","shortName":"([^"]*)"`)); return m ? (m[2] || m[1]) : ""; };
+    const live = g(/"isLive":(true)/), lgs = g(/"liveGameStatus":(\d+)/), per = g(/"currentPeriod":"([^"]*)"/) || "", chrono = g(/"chrono":"([^"]*)"/) || "";
+    const state = live ? "live" : lgs === "999" || (g(/"currentPeriodStatus":"(E)"/) && /Q4|OT/.test(per)) ? "done" : "pre";
+    const pn = per.match(/(Q|OT)(\d+)/), pl = pn ? (pn[1] === "OT" ? `Παράταση ${pn[2]}` : `${pn[2]}ο δεκάλεπτο`) : "";
+    const clock = state === "live" ? (pl || "Σε εξέλιξη") + (chrono && chrono !== "00:00" ? ` · ${chrono}` : "") : "";
+    const side = (k, s) => { const n = team(k); return { name:n, full:n, score:state === "pre" ? null : g(new RegExp(`"${s}":(\\d+)`)), logo:"" }; };
+    out.push({ id:"x" + id, sport:"basket", comp, rank, t, state, clock, home:side("teamA", "teamAScore"), away:side("teamB", "teamBScore") });
+  }
+  return out;
+}
+async function liveFIBA(){
+  return (await Promise.all(FIBA_COMPS.map(([url, comp], i) => nativeText(url).then(h => parseFIBA(h, comp, 22 + i)).catch(() => [])))).flat();
+}
+// Ελληνικά ονόματα για ομάδες που δεν έχουν δική τους σελίδα στην εφαρμογή
+const LIVE_GR = [["aris", "Άρης"], ["peristeri", "Περιστέρι"], ["kolossos", "Κολοσσός"], ["promitheas", "Προμηθέας"], ["promithe", "Προμηθέας"]];
+
 async function loadLive(){
-  const [f, b0, gb] = await Promise.all([liveFootball(), liveBasket(), liveGBL()]);
-  const b = [...b0, ...gb];
+  const [f, b0, gb, fb] = await Promise.all([liveFootball(), liveBasket(), liveGBL(), liveFIBA()]);
+  const b = [...b0, ...gb, ...fb];
   const seen = new Set(), now = Date.now();
   const all = [...f, ...b].filter(m => !seen.has(m.id) && seen.add(m.id) && !m.postponed);
   for(const m of all){ m.home.team ||= liveTeam(m.home.full || m.home.name); m.away.team ||= liveTeam(m.away.full || m.away.name); }
+  for(const x of all.flatMap(m => [m.home, m.away])) if(!x.team){ const n = (x.full || x.name || "").toLowerCase(), h = LIVE_GR.find(([k]) => n.startsWith(k) || n.includes(" " + k)); if(h) x.name = x.full = h[1]; }
   // Ελληνικές ομάδες (και η ομάδα του χρήστη) πρώτες
   const prio = (m) => { const ids = [m.home.team, m.away.team];
     return (S.team && ids.includes(S.team) ? 0 : 10) + (ids.some(id => id && teamById(id)?.group === "gr") ? 0 : 5) + m.rank / 100; };
@@ -1008,7 +1042,7 @@ function matchHTML(m){
 function renderLive(){
   if($("sheet").classList.contains("hidden") || !$("sheetBody").querySelector("[data-live]")) return;
   const d = liveData;
-  let html = `<div data-live><h3>Live</h3><div class="sub">Ποδόσφαιρο, Basket League και EuroLeague/EuroCup. Πάτα έναν αγώνα για τις ειδήσεις της ομάδας.</div>`;
+  let html = `<div data-live><h3>Live</h3><div class="sub">Ποδόσφαιρο, Basket League, EuroLeague, EuroCup, Champions League και FIBA Europe Cup. Πάτα έναν αγώνα για τις ειδήσεις της ομάδας.</div>`;
   if(!d) html += `<div class="empty" style="text-align:center"><div class="spinner"></div>Φόρτωση αγώνων…</div>`;
   else if(!d.ok) html += `<div class="empty">Δεν ήταν δυνατή η φόρτωση των αγώνων. Έλεγξε τη σύνδεση και δοκίμασε ξανά.</div>`;
   else {
