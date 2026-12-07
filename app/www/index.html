@@ -150,6 +150,28 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .derby .art small{display:block;font-weight:500;color:var(--text-soft);font-size:11px;margin-top:2px}
 .empty{color:var(--text-soft);font-size:14px;padding:18px 2px;line-height:1.5}
 
+/* ---------- Live ---------- */
+.top .row{gap:5px}
+.top .row .spacer{display:none}
+.top .icon-btn{flex:none;width:35px;height:35px}
+.top .brand{font-size:clamp(17px, 5vw, 27px);margin-right:auto}
+.today-btn{padding:0 9px;font-size:13px}
+.live-btn{flex:none;display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 9px;font-size:13px;border-radius:19px;background:rgba(239,68,68,.16);border:1px solid rgba(239,68,68,.5);color:#fff;font-weight:700;font-size:13.5px}
+.live-btn i,.lv-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 0 rgba(239,68,68,.7);animation:livePulse 1.6s infinite;flex:none}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.7)}70%{box-shadow:0 0 0 7px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+.match{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;width:100%;text-align:left;padding:10px 4px;border-bottom:1px solid var(--line);color:var(--text)}
+.match.mine{background:#f3ffd6;border-radius:10px;padding-left:8px;padding-right:8px}
+.match .tm{display:flex;align-items:center;gap:7px;font-weight:600;font-size:14.5px;line-height:1.25;min-width:0}
+.match .tm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.match .tm img{width:18px;height:18px;object-fit:contain;flex:none}
+.match .sc{font-family:var(--cond);font-weight:800;font-size:20px;text-align:right;min-width:28px}
+.match .sc.win{color:var(--text)}
+.match .sc.lose{color:var(--text-soft)}
+.match .st{grid-column:1 / -1;display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--text-soft);margin-top:2px}
+.match .st b{color:#dc2626;font-weight:700}
+.lv-dot{width:7px;height:7px}
+.lv-upd{font-size:11.5px;color:var(--text-soft);margin-top:10px;text-align:center}
+
 /* Αναπαραγωγή «Σε 60''» */
 .play{position:fixed;inset:0;z-index:80;background:#000}
 .play .pbg{position:absolute;inset:0;background:#151c26 center/cover;transition:background-image .2s}
@@ -180,6 +202,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
     <div class="row">
       <div class="brand">Sports <b>Feed</b></div>
       <div class="spacer"></div>
+      <button class="live-btn" id="liveBtn"><i></i>Live</button>
       <button class="today-btn" id="todayBtn">⚡ Σήμερα</button>
       <button class="icon-btn" id="layoutBtn" aria-label="Διάταξη"></button>
       <button class="icon-btn" id="archiveBtn" aria-label="Αρχείο">
@@ -811,6 +834,161 @@ function openDerbies(key){
       : noData("Αυτή τη στιγμή δεν υπάρχει ντέρμπι που να το γράφουν τα site και των δύο ομάδων.")) + CLOSE);
 }
 const FEATS = { morning:openMorning, tv:() => openTV(), rumours:openRumours, derbies:() => openDerbies() };
+
+/* ------------------------------------------------------------ */
+/* Live: αγώνες που παίζονται τώρα + όσοι έληξαν τις τελευταίες 3 ώρες */
+/*   Ποδόσφαιρο: δημόσιο scoreboard της ESPN                        */
+/*   Μπάσκετ: επίσημα feeds της EuroLeague (EuroLeague, EuroCup)     */
+/* ------------------------------------------------------------ */
+const ESPN_LEAGUES = [
+  ["gre.1", "Super League"], ["uefa.champions", "Champions League"], ["uefa.europa", "Europa League"],
+  ["uefa.europa.conf", "Conference League"], ["uefa.nations", "Nations League"], ["fifa.worldq.uefa", "Προκριματικά Μουντιάλ"],
+  ["eng.1", "Premier League"], ["esp.1", "La Liga"], ["ita.1", "Serie A"], ["ger.1", "Bundesliga"], ["fra.1", "Ligue 1"],
+];
+const EL_COMPS = [["E", "EuroLeague"], ["U", "EuroCup"]];
+// Αγγλικά ονόματα -> ομάδες της εφαρμογής (για ελληνικό όνομα και άνοιγμα ειδήσεων)
+const LIVE_NAMES = [
+  ["olympiacos", "olympiacos"], ["panathinaikos", "panathinaikos"], ["aek", "aek"], ["paok", "paok"], ["aris", "aris"],
+  ["asteras", "asteras"], ["atromitos", "atromitos"], ["iraklis", "iraklis"], ["kifisia", "kifisia"], ["levadiakos", "levadiakos"],
+  ["ofi", "ofi"], ["panetolikos", "panaitolikos"], ["panaitolikos", "panaitolikos"], ["volos", "volos"], ["panserraikos", "panserraikos"],
+  ["ael", "ael"], ["panionios", "panionios"], ["peristeri", "peristeri"], ["promitheas", "promitheas"], ["kolossos", "kolossos"],
+  ["greece", "national"], ["real madrid", "real"], ["barcelona", "barcelona"], ["manchester united", "manutd"], ["manchester city", "mancity"],
+  ["liverpool", "liverpool"], ["arsenal", "arsenal"], ["chelsea", "chelsea"], ["tottenham", "tottenham"], ["bayern", "bayern"],
+  ["dortmund", "dortmund"], ["paris saint", "psg"], ["juventus", "juventus"], ["internazionale", "inter"], ["inter milan", "inter"],
+  ["ac milan", "milan"], ["napoli", "napoli"], ["atletico", "atletico"], ["atlético", "atletico"], ["galatasaray", "galatasaray"],
+  ["fenerbahce", "fenerbahce"], ["anadolu efes", "efes"], ["maccabi", "maccabi"], ["partizan", "partizan"], ["crvena zvezda", "zvezda"],
+  ["zalgiris", "zalgiris"], ["monaco", "monaco"], ["baskonia", "baskonia"], ["virtus", "virtus"], ["olimpia milano", "milano"],
+  ["ea7", "milano"], ["hapoel", "hapoel"],
+];
+const liveTeam = (name) => { const n = (name || "").toLowerCase(); const m = LIVE_NAMES.find(([k]) => n.includes(k)); return m && teamById(m[1]) ? m[1] : null; };
+const LIVE_RECENT = 3 * 3600e3;          // έληξαν τις τελευταίες 3 ώρες
+const LIVE_SOON = 3 * 3600e3;            // αρχίζουν τις επόμενες 3 ώρες
+let liveTimer = null, liveData = null;
+
+const ymd = (d, tz) => new Intl.DateTimeFormat("en-CA", { timeZone:tz, year:"numeric", month:"2-digit", day:"2-digit" }).format(d).replace(/-/g, "");
+async function liveJSON(url, ms = 12000){
+  const r = await fetch(url, { signal:AbortSignal.timeout(ms) });
+  if(!r.ok) throw new Error(String(r.status));
+  return r.json();
+}
+
+// Ποδόσφαιρο (ESPN): η «ημέρα» της ESPN είναι ώρα Νέας Υόρκης, οπότε φέρνουμε και την προηγούμενη
+async function liveFootball(){
+  const now = new Date(), days = [ymd(now, "America/New_York"), ymd(new Date(now - 864e5), "America/New_York")];
+  const jobs = [];
+  for(const [code, comp] of ESPN_LEAGUES) for(const d of days)
+    jobs.push(liveJSON(`https://site.api.espn.com/apis/site/v2/sports/soccer/${code}/scoreboard?dates=${d}`)
+      .then(j => (j.events || []).map(e => {
+        const c = e.competitions?.[0] || {}, st = c.status?.type || {};
+        const side = (h) => { const t = (c.competitors || []).find(x => x.homeAway === h) || {};
+          return { name:t.team?.shortDisplayName || t.team?.displayName || "", full:t.team?.displayName || "", score:t.score, logo:t.team?.logo }; };
+        const state = st.state === "in" ? "live" : st.state === "post" ? "done" : "pre";
+        return { id:"f" + e.id, sport:"football", comp, rank:ESPN_LEAGUES.findIndex(l => l[0] === code), t:Date.parse(e.date), state,
+          clock:state === "live" ? (st.shortDetail || c.status?.displayClock || "") : "", home:side("home"), away:side("away"), postponed:/postp|cancel/i.test(st.name || "") };
+      })).catch(() => []));
+  return (await Promise.all(jobs)).flat();
+}
+
+// Μπάσκετ (EuroLeague/EuroCup): το πρόγραμμα της σεζόν μία φορά την ημέρα, και ζωντανά μόνο οι αγωνιστικές της ώρας
+async function liveBasket(){
+  const now = new Date(), season = now.getUTCFullYear() - (now.getUTCMonth() < 6 ? 1 : 0);
+  const out = [];
+  await Promise.all(EL_COMPS.map(async ([c, comp], ci) => {
+    const key = `el:${c}${season}`;
+    let sched = store.get(key, null);
+    if(!sched || sched.day !== todayIso()){
+      try{
+        const j = await liveJSON(`https://api-live.euroleague.net/v2/competitions/${c}/seasons/${c}${season}/games?d=${todayIso()}`, 20000);   // ?d: φρέσκια απάντηση από το CDN
+        sched = { day:todayIso(), g:(j.data || []).map(g => [Date.parse(g.utcDate || g.date), g.round]) };
+        store.set(key, sched);
+      }catch{ if(!sched) return; }
+    }
+    const t0 = Date.now();
+    const rounds = [...new Set(sched.g.filter(([t]) => t > t0 - LIVE_RECENT - 3 * 3600e3 && t < t0 + LIVE_SOON).map(g => g[1]))];
+    for(const rd of rounds){
+      try{
+        const j = await liveJSON(`https://feeds.incrowdsports.com/provider/euroleague-feeds/v2/competitions/${c}/seasons/${c}${season}/games?roundNumber=${rd}`);
+        for(const g of j.data || []){
+          const t = Date.parse(g.date), s = String(g.status || "").toLowerCase();
+          const state = s === "result" ? "done" : (t <= t0 && s !== "postponed") ? "live" : "pre";
+          const q = g.quarter, rem = g.remainingTime;
+          const clock = state === "live" ? (q ? (q > 4 ? `Παράταση ${q - 4}` : `${q}ο δεκάλεπτο`) + (rem ? ` · ${String(rem).replace(/^00:/, "")}` : "") : "Σε εξέλιξη") : "";
+          const side = (x) => ({ name:x?.editorialName || x?.abbreviatedName || x?.name || "", full:x?.name || "", score:x?.score, logo:x?.imageUrls?.crest });
+          out.push({ id:"b" + g.id, sport:"basket", comp, rank:20 + ci, t, state, clock, home:side(g.home), away:side(g.away) });
+        }
+      }catch{}
+    }
+  }));
+  return out;
+}
+
+async function loadLive(){
+  const [f, b] = await Promise.all([liveFootball(), liveBasket()]);
+  const seen = new Set(), now = Date.now();
+  const all = [...f, ...b].filter(m => !seen.has(m.id) && seen.add(m.id) && !m.postponed);
+  for(const m of all){ m.home.team = liveTeam(m.home.full || m.home.name); m.away.team = liveTeam(m.away.full || m.away.name); }
+  // Ελληνικές ομάδες (και η ομάδα του χρήστη) πρώτες
+  const prio = (m) => { const ids = [m.home.team, m.away.team];
+    return (S.team && ids.includes(S.team) ? 0 : 10) + (ids.some(id => id && teamById(id)?.group === "gr") ? 0 : 5) + m.rank / 100; };
+  liveData = {
+    at:now,
+    live:all.filter(m => m.state === "live").sort((a, b) => prio(a) - prio(b) || a.t - b.t),
+    // ποδόσφαιρο ~2 ώρες, μπάσκετ ~2 ώρες από την έναρξη: «έληξε πριν από 3 ώρες» ≈ ξεκίνησε πριν από 5
+    done:all.filter(m => m.state === "done" && m.t > now - LIVE_RECENT - 2 * 3600e3).sort((a, b) => prio(a) - prio(b) || b.t - a.t),
+    soon:all.filter(m => m.state === "pre" && m.t > now - 600e3 && m.t < now + LIVE_SOON).sort((a, b) => a.t - b.t),
+    ok:f.length + b.length > 0,
+  };
+}
+
+function matchHTML(m){
+  const em = (SPORTS[m.sport] || SPORTS.football).em;
+  const mine = S.team && [m.home.team, m.away.team].includes(S.team);
+  const nm = (x) => x.team ? teamName(x.team) : x.name;
+  const hs = +m.home.score, as = +m.away.score, scored = m.state !== "pre" && m.home.score != null && m.home.score !== "";
+  const cls = (a, b) => m.state === "done" ? (a > b ? "win" : a < b ? "lose" : "") : "";
+  const row = (x, sc, c) => `<div class="tm">${x.logo ? `<img src="${esc(x.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span>${esc(nm(x))}</span></div>
+    <div class="sc ${c}">${scored ? esc(String(sc)) : ""}</div>`;
+  const when = new Date(m.t).toLocaleTimeString("el-GR", { hour:"2-digit", minute:"2-digit", hourCycle:"h23", timeZone:"Europe/Athens" });
+  const status = m.state === "live" ? `<i class="lv-dot"></i><b>${esc(m.clock || "Live")}</b>`
+    : m.state === "done" ? "Τελικό" : `Έναρξη ${when}`;
+  const pick = m.home.team || m.away.team;
+  return `<button class="match ${mine ? "mine" : ""}" ${pick ? `data-pick="${pick}"` : ""}>
+    ${row(m.home, hs, cls(hs, as))}${row(m.away, as, cls(as, hs))}
+    <div class="st">${status}<span>·</span><span>${em} ${esc(m.comp)}</span></div></button>`;
+}
+
+function renderLive(){
+  if($("sheet").classList.contains("hidden") || !$("sheetBody").querySelector("[data-live]")) return;
+  const d = liveData;
+  let html = `<div data-live><h3>Live</h3><div class="sub">Ποδόσφαιρο και EuroLeague/EuroCup. Πάτα έναν αγώνα για τις ειδήσεις της ομάδας.</div>`;
+  if(!d) html += `<div class="empty" style="text-align:center"><div class="spinner"></div>Φόρτωση αγώνων…</div>`;
+  else if(!d.ok) html += `<div class="empty">Δεν ήταν δυνατή η φόρτωση των αγώνων. Έλεγξε τη σύνδεση και δοκίμασε ξανά.</div>`;
+  else {
+    const sec = (title, list) => list.length ? `<div class="tsec">${title}</div>` + list.map(matchHTML).join("") : "";
+    html += sec(`🔴 Τώρα (${d.live.length})`, d.live) + sec("Έληξαν πρόσφατα", d.done) + sec("Σε λίγο", d.soon);
+    if(!d.live.length && !d.done.length && !d.soon.length) html += `<div class="empty">Δεν παίζεται κάποιος αγώνας αυτή τη στιγμή και δεν έληξε κάποιος τις τελευταίες 3 ώρες.</div>`;
+    html += `<div class="lv-upd">Ενημερώνεται αυτόματα κάθε λεπτό · τελευταία ${new Date(d.at).toLocaleTimeString("el-GR", { hour:"2-digit", minute:"2-digit", hourCycle:"h23" })}</div>`;
+  }
+  const body = $("sheetBody"), top = body.scrollTop;
+  body.innerHTML = html + `</div>` + CLOSE;
+  body.scrollTop = top;
+}
+
+async function refreshLive(){
+  try{ await loadLive(); }catch{ liveData = liveData || { ok:false, live:[], done:[], soon:[], at:Date.now() }; }
+  renderLive();
+}
+function openLive(){
+  showSheet(`<div data-live></div>`);
+  if(liveData && Date.now() - liveData.at < 60e3) renderLive();
+  else { liveData = liveData && Date.now() - liveData.at < 10 * 60e3 ? liveData : null; renderLive(); refreshLive(); }
+  clearInterval(liveTimer);
+  liveTimer = setInterval(() => {
+    if($("sheet").classList.contains("hidden") || !$("sheetBody").querySelector("[data-live]")){ clearInterval(liveTimer); liveTimer = null; return; }
+    if(!document.hidden) refreshLive();
+  }, 60e3);
+}
+$("liveBtn").onclick = openLive;
 
 // Νέες ειδήσεις όσο η εφαρμογή είναι ανοιχτή
 async function checkNew(){
