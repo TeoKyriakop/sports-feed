@@ -1,0 +1,1192 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<title>SPORTS FEED</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,600;0,800;1,800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#0b0f14; --panel:#121821; --ink:#f4f7fb; --muted:#9aa7b6; --lime:#c8ff2e; --lime-ink:#12180a;
+  --paper:#f6f8fb; --text:#121821; --text-soft:#5d6b7b; --line:#dfe5ec; --chip:#e9eef4;
+  --football:#22c55e; --basket:#f97316; --volley:#eab308; --polo:#38bdf8; --handball:#ef4444;
+  --cond:"Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --sans:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --safe-top:env(safe-area-inset-top,0px); --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column}
+.hidden{display:none!important}
+
+/* ---------- Πάνω μέρος ---------- */
+.top{position:absolute;top:0;left:0;right:0;z-index:20;padding:calc(var(--safe-top) + 10px) 14px 12px;
+  background:linear-gradient(to bottom,rgba(8,11,15,.92) 0%,rgba(8,11,15,.75) 70%,rgba(8,11,15,0))}
+.row{display:flex;align-items:center;gap:10px}
+.brand{font-family:var(--cond);font-size:27px;font-weight:800;letter-spacing:.3px;line-height:1;font-style:italic;text-transform:uppercase}
+.brand b{color:var(--lime);font-weight:800}
+.spacer{flex:1}
+.icon-btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);backdrop-filter:blur(8px)}
+.icon-btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin-top:12px;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:18px;font-size:13px;font-weight:600;background:rgba(255,255,255,.12);color:var(--ink);white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--bg)}
+.chip .em{font-size:14px;line-height:1}
+.teams{margin-top:8px}
+.teams .chip{font-size:12.5px;padding:6px 11px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.teams .chip.on{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+.teams .chip.more{border-style:dashed}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
+.sub-label{font-size:12px;color:var(--muted);margin-top:8px;min-height:16px}
+
+/* ---------- Ροή ---------- */
+.feed{flex:1;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.feed::-webkit-scrollbar{display:none}
+.feed.horizontal{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory}
+.reel{position:relative;height:100%;min-height:100%;width:100%;flex:none;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#151c26}
+.reel .bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.reel .bg.fallback{display:grid;place-items:center}
+.reel .bg.fallback span{font-size:38vmin;opacity:.16;line-height:1;filter:grayscale(.3)}
+.reel .shade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(8,11,15,.6) 0%,rgba(8,11,15,0) 30%,rgba(8,11,15,.2) 45%,rgba(8,11,15,.95) 76%)}
+.reel .body{position:absolute;left:0;right:64px;bottom:calc(var(--safe-bottom) + 34px);padding:0 16px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:5px 9px;border-radius:6px;color:#fff}
+.tag.team{background:rgba(255,255,255,.14);letter-spacing:.4px;backdrop-filter:blur(6px)}
+.tag.site{background:var(--lime);color:var(--lime-ink)}
+.reel h2{font-family:var(--cond);font-weight:800;font-size:clamp(24px,6.8vw,34px);line-height:1.12;margin:12px 0 10px;text-wrap:balance}
+.reel p{margin:0 0 12px;font-size:15px;line-height:1.5;color:#dfe6ee;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.meta{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.meta b{color:var(--ink);font-weight:700}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.read{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:24px;background:var(--lime);color:var(--lime-ink);font-weight:700;font-size:14px}
+.read.light{background:rgba(255,255,255,.16);color:var(--ink);backdrop-filter:blur(10px)}
+.side{position:absolute;right:12px;bottom:calc(var(--safe-bottom) + 46px);display:flex;flex-direction:column;gap:14px}
+.side .icon-btn{width:44px;height:44px}
+.side .icon-btn.saved{background:var(--lime);color:var(--lime-ink)}
+.side .icon-btn.saved svg{fill:var(--lime-ink)}
+.end{height:100%;min-height:100%;width:100%;flex:none;scroll-snap-align:start;display:grid;place-items:center;text-align:center;padding:40px;color:var(--muted);line-height:1.5}
+.spinner{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:var(--lime);animation:spin 1s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ptr{position:absolute;left:50%;top:calc(var(--safe-top) + 110px);z-index:26;width:42px;height:42px;margin-left:-21px;border-radius:50%;background:var(--lime);color:var(--lime-ink);display:grid;place-items:center;font-weight:800;font-size:20px;box-shadow:0 6px 20px rgba(0,0,0,.45);opacity:0;transform:translateY(-60px);pointer-events:none}
+.ptr span{display:block;transition:transform .15s}
+.ptr.ready span{transform:rotate(180deg)}
+.ptr.busy span{animation:spin .8s linear infinite}
+.ptr.anim{transition:transform .25s,opacity .25s}
+.pill{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--safe-top) + 150px);z-index:25;background:var(--lime);color:var(--lime-ink);font-weight:700;font-size:13px;padding:9px 16px;border-radius:20px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.swipe-hint{position:absolute;left:0;right:0;bottom:calc(var(--safe-bottom) + 8px);z-index:22;display:flex;justify-content:center;align-items:center;gap:6px;color:var(--ink);font-size:12px;font-weight:600;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.6);opacity:.72;transition:opacity .35s}
+.swipe-hint svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:nudgeUp 1.4s ease-in-out infinite}
+.swipe-hint.h svg{animation-name:nudgeLeft}
+.swipe-hint.off{opacity:0}
+@keyframes nudgeUp{0%,100%{transform:translateY(4px);opacity:.45}50%{transform:translateY(-5px);opacity:1}}
+@keyframes nudgeLeft{0%,100%{transform:translateX(4px);opacity:.45}50%{transform:translateX(-5px);opacity:1}}
+
+/* ---------- Φύλλα (κάτω παράθυρα) ---------- */
+.sheet-wrap{position:fixed;inset:0;z-index:60;background:rgba(4,6,9,.6);display:flex;align-items:flex-end}
+.sheet{width:100%;max-height:80%;overflow:auto;background:var(--paper);color:var(--text);border-radius:22px 22px 0 0;padding:18px 16px calc(var(--safe-bottom) + 20px);scrollbar-width:none}
+.sheet h3{font-family:var(--cond);font-size:24px;font-weight:800;margin:4px 0 4px}
+.sheet .sub{color:var(--text-soft);font-size:13px;margin-bottom:12px}
+.tsec{font-size:11.5px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:var(--text-soft);margin:18px 2px 8px}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tbtn{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:14px;font-weight:600;text-align:left;color:var(--text)}
+.tbtn.on{border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text)}
+.tbtn .dot{box-shadow:0 0 0 1.5px rgba(0,0,0,.15)}
+.tsearch{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 14px;font:inherit;font-size:15px;background:#fff;color:var(--text);outline:none}
+.tsearch:focus{border-color:var(--text)}
+.day-btn{display:flex;width:100%;justify-content:space-between;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line);font-size:15px;text-align:left}
+.day-btn small{color:var(--text-soft)}
+.day-btn.on{font-weight:700}
+.done{margin-top:20px;width:100%;padding:14px;border-radius:14px;background:var(--text);color:var(--paper);font-weight:700}
+.sum-img{height:190px;border-radius:14px;background-size:cover;background-position:center;margin:0 0 14px}
+.sum h3{margin:10px 0 4px;line-height:1.15}
+.sum-text{font-size:15.5px;line-height:1.6;margin:14px 0 10px;color:var(--text)}
+.sum-actions{display:flex;gap:10px;align-items:center;margin-top:16px}
+.sum-actions .done{margin-top:0;flex:1}
+.sum-save{width:50px;height:50px;border-radius:14px;background:var(--chip);display:grid;place-items:center;flex:none}
+.sum-save svg{width:22px;height:22px;stroke:var(--text);fill:none;stroke-width:1.8}
+.sum-save.saved{background:var(--lime)}
+.sum-save.saved svg{fill:var(--lime-ink);stroke:var(--lime-ink)}
+
+/* ---------- «Σήμερα»: Σε 60'', TV, φήμες, δύο όψεις ---------- */
+.brand{white-space:nowrap}
+.today-btn{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 12px;border-radius:19px;background:var(--lime);color:var(--lime-ink);font-weight:700;font-size:13.5px}
+.hot{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#ffd166;background:rgba(255,160,40,.16);border:1px solid rgba(255,190,80,.35);padding:3px 8px;border-radius:10px}
+.hub{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.hub button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;color:var(--text);min-height:118px}
+.hub .hi{font-size:26px;line-height:1}
+.hub b{font-family:var(--cond);font-size:19px;font-weight:800}
+.hub small{color:var(--text-soft);font-size:12.5px;line-height:1.35}
+.back{font-size:14px;font-weight:600;color:var(--text-soft);padding:4px 0 6px}
+.li{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:12px 2px;border-bottom:1px solid var(--line);color:var(--text)}
+.li .num{font-family:var(--cond);font-weight:800;font-size:24px;min-width:26px;color:var(--text-soft);line-height:1.05}
+.li .tx{flex:1;min-width:0}
+.li .tt{display:block;font-weight:600;font-size:14.5px;line-height:1.35}
+.li .mm{display:block;font-size:12px;color:var(--text-soft);margin-top:4px}
+.li .th{width:52px;height:52px;border-radius:10px;background:#dde3ea center/cover;flex:none}
+.play-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:14px;background:var(--text);color:var(--paper);font-weight:700;margin:4px 0 6px}
+.therm{display:flex;gap:3px;margin-top:6px;align-items:center}
+.therm i{width:16px;height:6px;border-radius:3px;background:#e3e8ee}
+.therm span{font-size:11.5px;font-weight:700;margin-left:6px}
+.tvrow{display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}
+.tvrow .tm{font-family:var(--cond);font-weight:800;font-size:17px}
+.tvrow .mt{font-weight:600;font-size:14px;line-height:1.3}
+.tvrow .cp{font-size:11.5px;color:var(--text-soft);margin-top:2px}
+.tvrow .ch{font-size:11px;font-weight:700;background:var(--chip);border-radius:8px;padding:5px 7px;text-align:center;max-width:96px}
+.tvrow.mine{background:#f3ffd6;border-radius:10px;padding-left:8px;padding-right:8px}
+.tvrow.past{opacity:.45}
+.fchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:4px 0 6px}
+.fchips button{flex:none;padding:6px 11px;border-radius:14px;background:var(--chip);font-size:12.5px;font-weight:600;color:var(--text)}
+.fchips button.on{background:var(--text);color:var(--paper)}
+.derby{border:1px solid var(--line);border-radius:16px;background:#fff;padding:12px;margin:10px 0}
+.derby .vs{font-family:var(--cond);font-weight:800;font-size:20px;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.derby .cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.derby .side-h{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;display:flex;align-items:center;gap:6px;margin-bottom:4px;color:var(--text-soft)}
+.derby .art{display:block;width:100%;text-align:left;font-size:13px;line-height:1.35;font-weight:600;padding:7px 0;border-top:1px solid var(--line);color:var(--text)}
+.derby .art small{display:block;font-weight:500;color:var(--text-soft);font-size:11px;margin-top:2px}
+.empty{color:var(--text-soft);font-size:14px;padding:18px 2px;line-height:1.5}
+
+/* ---------- Live ---------- */
+.top .row{gap:5px}
+.top .row .spacer{display:none}
+.top .icon-btn{flex:none;width:35px;height:35px}
+.top .brand{font-size:clamp(17px, 5vw, 27px);margin-right:auto}
+.today-btn{padding:0 9px;font-size:13px}
+.live-btn{flex:none;display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 9px;font-size:13px;border-radius:19px;background:rgba(239,68,68,.16);border:1px solid rgba(239,68,68,.5);color:#fff;font-weight:700;font-size:13.5px}
+.live-btn i,.lv-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 0 rgba(239,68,68,.7);animation:livePulse 1.6s infinite;flex:none}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.7)}70%{box-shadow:0 0 0 7px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+.match{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;width:100%;text-align:left;padding:10px 4px;border-bottom:1px solid var(--line);color:var(--text)}
+.match.mine{background:#f3ffd6;border-radius:10px;padding-left:8px;padding-right:8px}
+.match .tm{display:flex;align-items:center;gap:7px;font-weight:600;font-size:14.5px;line-height:1.25;min-width:0}
+.match .tm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.match .tm img{width:18px;height:18px;object-fit:contain;flex:none}
+.match .sc{font-family:var(--cond);font-weight:800;font-size:20px;text-align:right;min-width:28px}
+.match .sc.win{color:var(--text)}
+.match .sc.lose{color:var(--text-soft)}
+.match .st{grid-column:1 / -1;display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--text-soft);margin-top:2px}
+.match .st b{color:#dc2626;font-weight:700}
+.lv-dot{width:7px;height:7px}
+.lv-upd{font-size:11.5px;color:var(--text-soft);margin-top:10px;text-align:center}
+
+/* Αναπαραγωγή «Σε 60''» */
+.play{position:fixed;inset:0;z-index:80;background:#000}
+.play .pbg{position:absolute;inset:0;background:#151c26 center/cover;transition:background-image .2s}
+.play .shade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.55),rgba(0,0,0,0) 25%,rgba(0,0,0,.25) 45%,rgba(0,0,0,.95) 80%)}
+.play .bars{position:absolute;top:calc(var(--safe-top) + 10px);left:10px;right:10px;display:flex;gap:4px;z-index:3}
+.play .bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+.play .bars i b{display:block;height:100%;width:0;background:#fff}
+.play .ptop{position:absolute;top:calc(var(--safe-top) + 22px);left:14px;right:10px;display:flex;align-items:center;z-index:3}
+.play .ptop .brand{font-size:20px}
+.play .pbody{position:absolute;left:0;right:0;bottom:calc(var(--safe-bottom) + 30px);padding:0 18px;z-index:3}
+.play .pnum{font-family:var(--cond);font-weight:800;font-size:54px;color:var(--lime);line-height:1}
+.play h2{font-family:var(--cond);font-weight:800;font-size:clamp(25px,7vw,36px);line-height:1.12;margin:8px 0 10px}
+.play .ptap{position:absolute;top:80px;bottom:200px;width:40%;z-index:2}
+.play .ptap.l{left:0}.play .ptap.r{right:0}
+
+/* Χεράκι που δείχνει το «⚡ Σήμερα» για λίγα δευτερόλεπτα */
+.today-hint{position:fixed;z-index:30;pointer-events:none;font-size:30px;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6));animation:handTap 1.1s ease-in-out infinite;transition:opacity .4s}
+.today-hint.off{opacity:0}
+@keyframes handTap{0%,100%{transform:translate(-50%,8px) scale(1)}45%{transform:translate(-50%,-2px) scale(.88)}55%{transform:translate(-50%,-2px) scale(.88)}}
+.today-btn.pulse{animation:btnPulse 1.1s ease-in-out infinite}
+@keyframes btnPulse{0%,100%{box-shadow:0 0 0 0 rgba(200,255,46,.7)}50%{box-shadow:0 0 0 8px rgba(200,255,46,0)}}
+</style>
+</head>
+<body>
+
+<section id="home" class="screen">
+  <header class="top">
+    <div class="row">
+      <div class="brand">Sports <b>Feed</b></div>
+      <div class="spacer"></div>
+      <button class="live-btn" id="liveBtn"><i></i>Live</button>
+      <button class="today-btn" id="todayBtn">⚡ Σήμερα</button>
+      <button class="icon-btn" id="layoutBtn" aria-label="Διάταξη"></button>
+      <button class="icon-btn" id="archiveBtn" aria-label="Αρχείο">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
+      </button>
+    </div>
+    <nav class="chips" id="sports"></nav>
+    <nav class="chips teams" id="teams"></nav>
+    <div class="sub-label" id="subLabel"></div>
+  </header>
+
+  <main class="feed" id="feed"></main>
+  <div class="pill hidden" id="newPill"></div>
+  <div class="ptr" id="ptr"><span>↓</span></div>
+  <div class="swipe-hint off" id="swipeHint"></div>
+</section>
+
+<div class="sheet-wrap hidden" id="sheet"><div class="sheet" id="sheetBody"></div></div>
+
+<section class="play hidden" id="play">
+  <div class="pbg" id="pBg"></div><div class="shade"></div>
+  <div class="bars" id="pBars"></div>
+  <div class="ptop"><div class="brand">Σε <b>60''</b></div><div class="spacer"></div>
+    <button class="icon-btn" id="pClose" aria-label="Κλείσιμο"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ptap l" id="pPrev"></div><div class="ptap r" id="pNext"></div>
+  <div class="pbody" id="pBody"></div>
+</section>
+
+<script>
+(() => {
+/* ------------------------------------------------------------ */
+/* Σταθερές                                                      */
+/* ------------------------------------------------------------ */
+const SPORTS = {
+  football: { name:"Ποδόσφαιρο", em:"⚽", color:"var(--football)", grad:"linear-gradient(160deg,#0d2b1a,#15803d 60%,#4ade80)" },
+  basket:   { name:"Μπάσκετ",    em:"🏀", color:"var(--basket)",   grad:"linear-gradient(160deg,#2c1405,#c2410c 60%,#fb923c)" },
+  volley:   { name:"Βόλεϊ",      em:"🏐", color:"var(--volley)",   grad:"linear-gradient(160deg,#2a2105,#a16207 60%,#facc15)" },
+  polo:     { name:"Πόλο",       em:"🤽", color:"var(--polo)",     grad:"linear-gradient(160deg,#06212e,#0369a1 60%,#38bdf8)" },
+  handball: { name:"Χάντμπολ",   em:"🤾", color:"var(--handball)", grad:"linear-gradient(160deg,#2c0808,#b91c1c 60%,#f87171)" },
+};
+const GROUPS = { gr:"Ελλάδα", eu:"Ευρώπη · Ποδόσφαιρο", eub:"Ευρώπη · Μπάσκετ", nba:"NBA" };
+const QUICK = 6;   // πόσες ομάδες φαίνονται κατευθείαν στη δεύτερη σειρά
+
+/* ------------------------------------------------------------ */
+/* Κατάσταση                                                     */
+/* ------------------------------------------------------------ */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("sf:"+k); return v==null ? d : JSON.parse(v); }catch{ return d; } },
+  set(k, v){ try{ localStorage.setItem("sf:"+k, JSON.stringify(v)); }catch{} },
+};
+const S = {
+  layout: store.get("layout", "vertical"),
+  sport: store.get("sport", null),      // null = όλα τα αθλήματα, "saved" = αποθηκευμένα
+  team: store.get("team", null),        // id ομάδας ή null
+  teams: store.get("teams", []),        // λίστα ομάδων (από το data/teams.json)
+  saved: store.get("saved", {}),
+  extras: store.get("extras", null),    // data/extras.json: μετρήσεις, φήμες, Σε 60'', TV, δύο όψεις
+  list: [],                             // οι ειδήσεις της τρέχουσας ροής (πριν την ταξινόμηση)
+  chunks: null, nextChunk: 0, startChunk: 0, loading: false, done: false,
+  base: "", demo: false,
+};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const teamById = (id) => S.teams.find(t => t.id === id);
+
+/* ------------------------------------------------------------ */
+/* Δεδομένα (αρχεία JSON στο GitHub Pages)                       */
+/* ------------------------------------------------------------ */
+async function loadConfig(){
+  const q = new URLSearchParams(location.search).get("data");   // για δοκιμές: ?data=<διεύθυνση>
+  if(q) S.base = q;
+  else { try{ const r = await fetch("config.json", { cache:"no-cache" }); S.base = ((await r.json()).dataBase || "").trim(); }catch{} }
+  if(S.base && !S.base.endsWith("/")) S.base += "/";
+  S.demo = !S.base;
+}
+async function getJSON(path, ms = 15000){
+  const r = await fetch(S.base + path + "?t=" + Math.floor(Date.now() / 120000), { signal:AbortSignal.timeout(ms) });
+  if(!r.ok) throw new Error(String(r.status));
+  return r.json();
+}
+async function loadTeams(){
+  if(S.demo){ S.teams = DEMO_TEAMS; return; }
+  try{ S.teams = await getJSON("data/teams.json"); store.set("teams", S.teams); }catch{}
+}
+async function loadExtras(){
+  if(S.demo){ S.extras = null; return; }
+  try{ S.extras = await getJSON("data/extras.json"); store.set("extras", S.extras); }catch{}
+}
+
+/* ------------------------------------------------------------ */
+/* Ροή: ποιο αρχείο διαβάζουμε ανάλογα με τα φίλτρα              */
+/*   Όλα           -> data/c/<πακέτο>.json (φορτώνονται σταδιακά) */
+/*   Άθλημα        -> data/sport/<άθλημα>.json                    */
+/*   Ομάδα         -> data/team/<ομάδα>.json (+ φίλτρο αθλήματος) */
+/*   Αποθηκευμένα  -> τοπικά στο κινητό                           */
+/* ------------------------------------------------------------ */
+let loadToken = 0;
+async function reload(){
+  const token = ++loadToken;
+  S.list = []; S.done = false; S.loading = true; S.offline = false;
+  renderFeed();
+  try{
+    if(S.sport === "saved"){ S.done = true; }
+    else if(S.demo){ S.list = demoReels(); S.done = true; }
+    else if(S.team){ S.list = await getJSON(`data/team/${S.team}.json`).catch(e => e.message === "404" ? [] : Promise.reject(e)); S.done = true; }
+    else if(S.sport){ S.list = await getJSON(`data/sport/${S.sport}.json`).catch(e => e.message === "404" ? [] : Promise.reject(e)); S.done = true; }
+    else {
+      const idx = await getJSON("data/index.json");
+      S.chunks = idx.chunks || []; S.nextChunk = S.startChunk || 0; S.done = !S.chunks.length;
+      if(token !== loadToken) return;
+      S.loading = false;
+      await loadMore();
+      return;
+    }
+    if(token !== loadToken) return;
+    store.set("cache:" + viewKey(), S.list.slice(0, 60));
+  }catch{
+    if(token !== loadToken) return;
+    S.list = store.get("cache:" + viewKey(), []); S.done = true; S.offline = !S.list.length;
+  }
+  S.loading = false;
+  renderFeed();
+}
+// Επόμενο πακέτο της ροής «Όλα»
+async function loadMore(){
+  if(S.loading || S.done || S.sport || S.team) return;
+  S.loading = true;
+  const token = loadToken;
+  try{
+    // φορτώνουμε πακέτα μέχρι να μαζευτούν τουλάχιστον 15 νέες ειδήσεις
+    let added = 0;
+    while(added < 15 && S.nextChunk < S.chunks.length){
+      const list = await getJSON(`data/c/${S.chunks[S.nextChunk]}.json`).catch(() => []);
+      if(token !== loadToken) return;
+      list.forEach(r => r._chunk = S.chunks[S.nextChunk]);
+      S.list.push(...list); added += list.length; S.nextChunk++;
+    }
+    S.done = S.nextChunk >= S.chunks.length;
+    if(S.nextChunk <= 3) store.set("cache:" + viewKey(), S.list.slice(0, 60));
+  }catch{
+    if(!S.list.length){ S.list = store.get("cache:" + viewKey(), []); S.offline = !S.list.length; }
+    S.done = true;
+  } finally { if(token === loadToken) S.loading = false; }
+  renderFeed(true);
+}
+const viewKey = () => (S.team || "-") + "/" + (S.sport || "-");
+
+// Οι ειδήσεις που φαίνονται, με τη σειρά που φαίνονται
+function visible(){
+  if(S.sport === "saved") return Object.values(S.saved).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+  let list = S.list;
+  if(S.team && S.sport) list = list.filter(r => r.sport === S.sport);
+  return arrange(list);
+}
+
+// Σειρά της ροής: κυρίως χρονολογική, αλλά οι ειδήσεις των πιο δημοφιλών αθλημάτων
+// και ομάδων ανεβαίνουν λίγο (βάρος w), και η ίδια είδηση από δύο site δεν εμφανίζεται
+// σε διπλανά reels.
+const WINDOW = 8;
+let arrCache = { src:null, out:[] };
+function arrange(list){
+  if(arrCache.src === list && arrCache.len === list.length) return arrCache.out;
+  const pool = list.slice(), out = [], recent = [], waited = new Map();
+  while(pool.length){
+    const n = Math.min(WINDOW, pool.length);
+    let bi = 0, bs = -Infinity;
+    for(let i = 0; i < n; i++){
+      const r = pool[i], key = r.story || r.id;
+      let s = (r.w || 0) - i * 0.9 + (waited.get(r.id) || 0) * 1.2;
+      if(recent.includes(key)) s -= 50;
+      if(s > bs){ bs = s; bi = i; }
+    }
+    for(let i = 0; i < bi; i++) waited.set(pool[i].id, (waited.get(pool[i].id) || 0) + 1);
+    const [r] = pool.splice(bi, 1);
+    out.push(r);
+    recent.push(r.story || r.id); if(recent.length > 6) recent.shift();
+  }
+  arrCache = { src:list, len:list.length, out };
+  return out;
+}
+
+/* ------------------------------------------------------------ */
+/* Εμφάνιση                                                      */
+/* ------------------------------------------------------------ */
+function fmtDay(day){
+  if(!day) return "";
+  const iso = d => d.toLocaleDateString("en-CA");
+  const today = new Date(); if(day === iso(today)) return "Σήμερα";
+  const y = new Date(today); y.setDate(y.getDate() - 1); if(day === iso(y)) return "Χθες";
+  return new Date(day + "T12:00:00").toLocaleDateString("el-GR", { weekday:"long", day:"numeric", month:"long" });
+}
+function ago(iso){
+  const m = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  return m < 60 ? `πριν ${m} λ.` : m < 1440 ? `πριν ${Math.round(m / 60)} ώ.` : `πριν ${Math.round(m / 1440)} ημ.`;
+}
+const heart = `<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>`;
+
+function tagsHTML(r){
+  const sp = SPORTS[r.sport] || SPORTS.football;
+  const teams = (r.teams || []).slice(0, 3).map(teamById).filter(Boolean);
+  return `<div class="tags">
+    <span class="tag" style="background:${sp.color}">${sp.em} ${sp.name}</span>
+    ${teams.map(t => `<span class="tag team"><i class="dot" style="background:${t.color}"></i>${esc(t.name)}</span>`).join("")}
+    ${r.teamSite ? `<span class="tag site">Site ομάδας</span>` : ""}
+  </div>`;
+}
+// «Το γράφουν N site»: πόσα site έγραψαν την ίδια είδηση
+function hotHTML(r){
+  const n = (S.extras?.counts || {})[r.story || r.id];
+  return n >= 2 ? `<span class="hot">🔥 Το γράφουν ${n} site</span>` : "";
+}
+// «Δύο όψεις» για είδηση που αφορά δύο ομάδες με δικά τους site
+function derbyFor(r){
+  const t = r.teams || [];
+  return t.length >= 2 ? (S.extras?.derbies || []).find(d => t.includes(d.a) && t.includes(d.b)) : null;
+}
+function reelHTML(r){
+  const sp = SPORTS[r.sport] || SPORTS.football;
+  const bg = r.image
+    ? `<div class="bg" style="background-image:url('${esc(r.image)}')"></div>`
+    : `<div class="bg fallback" style="background:${sp.grad}"><span>${sp.em}</span></div>`;
+  return `<article class="reel" data-id="${esc(r.id)}">
+    ${bg}<div class="shade"></div>
+    <div class="body">
+      ${tagsHTML(r)}
+      <h2>${esc(r.title)}</h2>
+      ${r.excerpt ? `<p>${esc(r.excerpt)}</p>` : ""}
+      <div class="meta"><b>${esc(r.source)}</b><span>·</span><span>${ago(r.published)}</span>${hotHTML(r)}</div>
+      <div class="actions">
+        <button class="read light" data-sum="${esc(r.id)}">Περίληψη</button>
+        ${derbyFor(r) ? `<button class="read light" data-derby="${esc(derbyFor(r).a + "|" + derbyFor(r).b)}">⚔️ Δύο όψεις</button>` : ""}
+        ${r.url ? `<button class="read" data-open="${esc(r.url)}">Διάβασε την είδηση →</button>` : ""}
+      </div>
+    </div>
+    <div class="side">
+      <button class="icon-btn ${S.saved[r.id] ? "saved" : ""}" data-save="${esc(r.id)}" aria-label="Αποθήκευση">${heart}</button>
+      ${r.url ? `<button class="icon-btn" data-share="${esc(r.id)}" aria-label="Κοινοποίηση">
+        <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+      </button>` : ""}
+    </div>
+  </article>`;
+}
+
+function renderFeed(keepScroll){
+  const feed = $("feed");
+  const pos = keepScroll ? (S.layout === "vertical" ? feed.scrollTop : feed.scrollLeft) : 0;
+  feed.className = "feed" + (S.layout === "horizontal" ? " horizontal" : "");
+  const reels = visible();
+  let html = reels.map(reelHTML).join("");
+  const end = (t) => `<div class="end"><div>${t}</div></div>`;
+  if(S.sport === "saved"){ if(!reels.length) html = end("Πάτησε την καρδιά σε μια είδηση για να την αποθηκεύσεις."); }
+  else if(S.offline && !reels.length) html = end("Χρειάζεται σύνδεση στο internet.");
+  else if(S.loading && !reels.length) html = `<div class="end" ><div><div class="spinner"></div>Φόρτωση…</div></div>`;
+  else if(S.done) html += end(reels.length ? "Αυτές ήταν όλες οι ειδήσεις 🏁" : emptyText());
+  else html += `<div class="end" id="sentinel"><div><div class="spinner"></div>Φόρτωση παλαιότερων…</div></div>`;
+  feed.innerHTML = html;
+  if(keepScroll){ S.layout === "vertical" ? (feed.scrollTop = pos) : (feed.scrollLeft = pos); }
+  else { feed.scrollTop = 0; feed.scrollLeft = 0; }
+  observeSentinel();
+  updateSubLabel();
+  updateHint();
+}
+function emptyText(){
+  const t = teamById(S.team), sp = SPORTS[S.sport];
+  if(t && sp) return `Δεν υπάρχουν ακόμα ειδήσεις για ${esc(t.name)} στο ${sp.name.toLowerCase()}.`;
+  if(t) return `Δεν υπάρχουν ακόμα ειδήσεις για ${esc(t.name)}.`;
+  return "Δεν υπάρχουν ακόμα ειδήσεις εδώ.";
+}
+
+let io;
+function observeSentinel(){
+  io && io.disconnect();
+  const s = $("sentinel"); if(!s) return;
+  io = new IntersectionObserver((ents) => { if(ents.some(e => e.isIntersecting)) loadMore(); }, { root:$("feed"), rootMargin:"200%" });
+  io.observe(s);
+}
+
+function currentIndex(){
+  const feed = $("feed");
+  return S.layout === "vertical" ? Math.round(feed.scrollTop / (feed.clientHeight || 1)) : Math.round(feed.scrollLeft / (feed.clientWidth || 1));
+}
+function updateSubLabel(){
+  let label = "";
+  if(S.sport !== "saved"){
+    const r = visible()[currentIndex()];
+    if(r) label = fmtDay(new Date(r.published).toLocaleDateString("en-CA"));
+  }
+  if(S.demo) label += (label ? " · " : "") + "Δείγμα περιεχομένου";
+  $("subLabel").textContent = label;
+}
+
+// «Σύρε για περισσότερα»: διακριτικά σε κάθε reel, εκτός από το τελευταίο
+function updateHint(){
+  const el = $("swipeHint"), feed = $("feed"), horiz = S.layout === "horizontal";
+  const pos = horiz ? feed.scrollLeft : feed.scrollTop;
+  const size = (horiz ? feed.clientWidth : feed.clientHeight) || 1;
+  const n = visible().length;
+  const show = S.sport !== "saved" && n > 1 && Math.round(pos / size) < n - 1;
+  if(el.dataset.k !== S.layout){
+    el.dataset.k = S.layout;
+    el.innerHTML = (horiz ? `<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>` : `<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>`) +
+      `<span>${horiz ? "Σύρε αριστερά για περισσότερα" : "Σύρε προς τα πάνω για περισσότερα"}</span>`;
+  }
+  el.className = "swipe-hint" + (horiz ? " h" : "") + (show ? "" : " off");
+}
+
+/* ------------------------------------------------------------ */
+/* Φίλτρα: άθλημα και ομάδα                                      */
+/* ------------------------------------------------------------ */
+function renderSports(){
+  const chip = (id, label, on) => `<button class="chip ${on ? "on" : ""}" data-sport="${id}">${label}</button>`;
+  $("sports").innerHTML =
+    chip("", "Όλα", !S.sport) +
+    Object.entries(SPORTS).map(([id, s]) => chip(id, `<span class="em">${s.em}</span>${s.name}`, S.sport === id)).join("") +
+    chip("saved", "♡ Αποθηκευμένα", S.sport === "saved");
+}
+// Ομάδες που ταιριάζουν στο άθλημα, οι πιο δημοφιλείς (και οι ελληνικές) πρώτες
+function teamsFor(sport){
+  const list = S.teams.filter(t => !sport || sport === "saved" || t.sports.includes(sport));
+  const g = { gr:0, eu:1, eub:1, nba:2 };
+  return list.slice().sort((a, b) => (g[a.group] - g[b.group]) || (b.pop - a.pop));
+}
+function renderTeams(){
+  const box = $("teams");
+  if(S.sport === "saved" || !S.teams.length){ box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  const list = teamsFor(S.sport);
+  let quick = list.slice(0, QUICK);
+  const sel = teamById(S.team);
+  if(sel && !quick.includes(sel)) quick = [sel, ...quick.slice(0, QUICK - 1)];
+  box.innerHTML =
+    `<button class="chip ${!S.team ? "on" : ""}" data-team="">Όλες οι ομάδες</button>` +
+    quick.map(t => `<button class="chip ${S.team === t.id ? "on" : ""}" data-team="${t.id}"><i class="dot" style="background:${t.color}"></i>${esc(t.name)}</button>`).join("") +
+    (list.length > quick.length ? `<button class="chip more" id="moreTeams">＋ Όλες (${list.length})</button>` : "");
+}
+$("sports").onclick = (e) => {
+  const b = e.target.closest("[data-sport]"); if(!b) return;
+  S.sport = b.dataset.sport || null;
+  // ομάδα που δεν παίζει στο νέο άθλημα: ακυρώνεται
+  const t = teamById(S.team);
+  if(t && S.sport && S.sport !== "saved" && !t.sports.includes(S.sport)) S.team = null;
+  saveFilters(); renderSports(); renderTeams(); S.startChunk = 0; reload();
+};
+$("teams").onclick = (e) => {
+  if(e.target.closest("#moreTeams")) return openTeams();
+  const b = e.target.closest("[data-team]"); if(!b) return;
+  selectTeam(b.dataset.team || null);
+};
+function selectTeam(id){
+  S.team = id; saveFilters(); renderTeams(); S.startChunk = 0; reload();
+  // η επιλεγμένη ομάδα να φαίνεται στη σειρά
+  requestAnimationFrame(() => $("teams").querySelector(".chip.on")?.scrollIntoView({ inline:"center", block:"nearest", behavior:"smooth" }));
+}
+function saveFilters(){ store.set("sport", S.sport === "saved" ? null : S.sport); store.set("team", S.team); }
+
+// Όλες οι ομάδες (φύλλο με αναζήτηση)
+function openTeams(filter = ""){
+  const f = norm(filter);
+  const list = teamsFor(S.sport).filter(t => !f || norm(t.name).includes(f));
+  const sp = SPORTS[S.sport];
+  let html = `<h3>Ομάδες${sp ? " · " + sp.name : ""}</h3><div class="sub">Δες ειδήσεις μόνο για την ομάδα σου, και από τα site της.</div>
+    <input class="tsearch" id="teamSearch" type="search" placeholder="Αναζήτηση ομάδας…" value="${esc(filter)}" autocomplete="off">`;
+  for(const g of Object.keys(GROUPS)){
+    const ts = list.filter(t => t.group === g); if(!ts.length) continue;
+    html += `<div class="tsec">${GROUPS[g]}</div><div class="tgrid">` +
+      ts.map(t => `<button class="tbtn ${S.team === t.id ? "on" : ""}" data-pick="${t.id}"><i class="dot" style="background:${t.color}"></i>${esc(t.name)}</button>`).join("") + `</div>`;
+  }
+  if(!list.length) html += `<div class="sub" style="margin-top:16px">Δεν βρέθηκε ομάδα.</div>`;
+  html += `<button class="done" id="doneBtn">Κλείσιμο</button>`;
+  $("sheetBody").innerHTML = html;
+  $("sheet").classList.remove("hidden");
+  const inp = $("teamSearch");
+  inp.oninput = () => { const pos = inp.selectionStart; openTeams(inp.value); const n = $("teamSearch"); n.focus(); n.setSelectionRange(pos, pos); };
+}
+const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ς/g, "σ");
+
+/* ------------------------------------------------------------ */
+/* Κουμπιά                                                       */
+/* ------------------------------------------------------------ */
+function renderLayoutBtn(){
+  const v = S.layout === "vertical";
+  $("layoutBtn").innerHTML = v
+    ? `<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 12h8M14 10l2 2-2 2"/></svg>`
+    : `<svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 8v8M10 14l2 2 2-2"/></svg>`;
+  $("layoutBtn").title = v ? "Οριζόντια" : "Κάθετα";
+}
+$("layoutBtn").onclick = () => { S.layout = S.layout === "vertical" ? "horizontal" : "vertical"; store.set("layout", S.layout); renderLayoutBtn(); renderFeed(); };
+
+async function openUrl(url){
+  try{ const B = window.Capacitor?.Plugins?.Browser; if(B){ await B.open({ url }); return; } }catch{}
+  window.open(url, "_blank", "noopener");
+}
+function findReel(id){ return S.list.find(r => r.id === id) || S.saved[id]; }
+function openSummary(r){
+  if(!r) return;
+  const text = r.summary || r.excerpt || "";
+  $("sheetBody").innerHTML = `<div class="sum">
+    ${r.image ? `<div class="sum-img" style="background-image:url('${esc(r.image)}')"></div>` : ""}
+    ${tagsHTML(r).replace(/class="tag team"/g, 'class="tag team" style="background:#334155"')}
+    <h3>${esc(r.title)}</h3>
+    <div class="sub">${esc(r.source)} · ${ago(r.published)}</div>
+    ${text ? `<p class="sum-text">${esc(text)}</p>` : ""}
+    <div class="sub">Απόσπασμα από την είδηση του ${esc(r.source)}.</div>
+    <div class="sum-actions">
+      ${r.url ? `<button class="done" data-open="${esc(r.url)}">Διάβασε όλη την είδηση →</button>` : ""}
+      <button class="sum-save ${S.saved[r.id] ? "saved" : ""}" data-save="${esc(r.id)}" aria-label="Αποθήκευση">${heart}</button>
+    </div></div>`;
+  $("sheet").classList.remove("hidden");
+  $("sheetBody").scrollTop = 0;
+}
+function toggleSave(id){
+  if(S.saved[id]) delete S.saved[id];
+  else { const r = findReel(id); if(r){ const { _chunk, ...copy } = r; S.saved[id] = { ...copy, savedAt:Date.now() }; } }
+  store.set("saved", S.saved);
+  document.querySelectorAll(`[data-save="${CSS.escape(id)}"]`).forEach(b => b.classList.toggle("saved", !!S.saved[id]));
+}
+
+$("feed").onclick = async (e) => {
+  const o = e.target.closest("[data-open]"); if(o) return openUrl(o.dataset.open);
+  const sm = e.target.closest("[data-sum]"); if(sm) return openSummary(findReel(sm.dataset.sum));
+  const s = e.target.closest("[data-save]");
+  if(s){ toggleSave(s.dataset.save); if(S.sport === "saved") renderFeed(true); return; }
+  const dv = e.target.closest("[data-derby]"); if(dv) return openDerbies(dv.dataset.derby);
+  const sh = e.target.closest("[data-share]");
+  if(sh){
+    const r = findReel(sh.dataset.share); if(!r) return;
+    try{
+      const P = window.Capacitor?.Plugins?.Share;
+      if(P) await P.share({ title:r.title, url:r.url });
+      else if(navigator.share) await navigator.share({ title:r.title, url:r.url });
+      else await navigator.clipboard.writeText(r.url);
+    }catch{}
+  }
+};
+let scrollT;
+$("feed").addEventListener("scroll", () => { updateHint(); clearTimeout(scrollT); scrollT = setTimeout(updateSubLabel, 120); }, { passive:true });
+
+// Αρχείο ημερών (για τη ροή «Όλα»)
+$("archiveBtn").onclick = async () => {
+  let chunks = [];
+  try{ chunks = S.demo ? [] : (await getJSON("data/index.json")).chunks || []; }catch{}
+  const days = [...new Set(chunks.map(c => c.slice(0, 10)))];
+  const cur = (S.chunks || [])[S.startChunk]?.slice(0, 10);
+  $("sheetBody").innerHTML = `<h3>Αρχείο</h3><div class="sub">Δες όλες τις ειδήσεις από προηγούμενες ημέρες.</div>` +
+    (days.length ? days.map(d => `<button class="day-btn ${d === cur && !S.sport && !S.team ? "on" : ""}" data-day="${d}"><span>${esc(fmtDay(d))}</span><small>${d}</small></button>`).join("")
+      : `<div class="sub">${S.demo ? "Το αρχείο δεν υπάρχει στο δείγμα." : "Χρειάζεται σύνδεση στο internet."}</div>`) +
+    `<button class="done" id="doneBtn">Κλείσιμο</button>`;
+  $("sheet").classList.remove("hidden");
+  S.archiveChunks = chunks;
+};
+$("sheet").onclick = (e) => {
+  if(e.target === $("sheet") || e.target.id === "doneBtn") return $("sheet").classList.add("hidden");
+  const o = e.target.closest("[data-open]"); if(o) return openUrl(o.dataset.open);
+  const sv = e.target.closest("[data-save]");
+  if(sv){ toggleSave(sv.dataset.save); if(S.sport === "saved") renderFeed(true); return; }
+  const p = e.target.closest("[data-pick]");
+  if(p){ $("sheet").classList.add("hidden"); return selectTeam(p.dataset.pick); }
+  const f = e.target.closest("[data-feat]"); if(f) return FEATS[f.dataset.feat]();
+  if(e.target.closest("[data-back]")) return openToday();
+  if(e.target.closest("[data-play]")) return startPlay();
+  const ts = e.target.closest("[data-tvsp]"); if(ts) return openTV(ts.dataset.tvsp);
+  const dv = e.target.closest("[data-derby]"); if(dv) return openDerbies(dv.dataset.derby);
+  const d = e.target.closest("[data-day]");
+  if(d){
+    $("sheet").classList.add("hidden");
+    S.sport = null; S.team = null; saveFilters(); renderSports(); renderTeams();
+    S.startChunk = Math.max(0, (S.archiveChunks || []).findIndex(c => c.startsWith(d.dataset.day)));
+    reload();
+  }
+};
+// Κουμπί «πίσω» του Android
+try{ window.Capacitor?.Plugins?.App?.addListener("backButton", () => {
+  if(P) return stopPlay();
+  if(!$("sheet").classList.contains("hidden")) return $("sheet").classList.add("hidden");
+  window.Capacitor.Plugins.App.exitApp();
+}); }catch{}
+
+/* ------------------------------------------------------------ */
+/* «Σήμερα»: Σε 60'', TV, θερμόμετρο μεταγραφών, δύο όψεις        */
+/* ------------------------------------------------------------ */
+const athens = (o) => new Intl.DateTimeFormat("en-CA", { timeZone:"Europe/Athens", ...o }).format(new Date());
+const todayIso = () => athens({ year:"numeric", month:"2-digit", day:"2-digit" });
+const nowMin = () => { const [h, m] = athens({ hour:"2-digit", minute:"2-digit", hourCycle:"h23" }).split(":"); return +h * 60 + +m; };
+const teamName = (id) => teamById(id)?.name || id;
+const teamDot = (id) => `<i class="dot" style="background:${teamById(id)?.color || "#888"}"></i>`;
+const BACK = `<button class="back" data-back>‹ Σήμερα</button>`;
+const CLOSE = `<button class="done" id="doneBtn">Κλείσιμο</button>`;
+function showSheet(html){
+  $("sheetBody").innerHTML = html;
+  $("sheet").classList.remove("hidden");
+  $("sheetBody").scrollTop = 0;
+}
+const noData = (t) => `<div class="empty">${S.demo ? "Δεν υπάρχει στο δείγμα περιεχομένου." : t}</div>`;
+
+function openToday(){
+  const ex = S.extras || {};
+  const tvN = ex.tv?.date === todayIso() ? ex.tv.rows.length : 0;
+  const tile = (k, icon, title, text) => `<button data-feat="${k}"><span class="hi">${icon}</span><b>${title}</b><small>${text}</small></button>`;
+  showSheet(`<h3>Σήμερα</h3><div class="sub">Τα σημαντικά της ημέρας με μια ματιά.</div><div class="hub">
+    ${tile("morning", "⏱️", "Σε 60''", "Τα 10 θέματα που γράφουν τα περισσότερα site")}
+    ${tile("tv", "📺", "Στην TV", tvN ? `${tvN} μεταδόσεις σήμερα: ώρα και κανάλι` : "Ποιο ματς, τι ώρα, σε ποιο κανάλι")}
+    ${tile("rumours", "🌡️", "Θερμόμετρο μεταγραφών", "Όσο περισσότερα site τη γράφουν, τόσο πιο «καυτή» η φήμη")}
+    ${tile("derbies", "⚔️", "Δύο όψεις", "Τι γράφουν τα site κάθε ομάδας για το ντέρμπι")}
+  </div>${CLOSE}`);
+}
+$("todayBtn").onclick = () => { hideTodayHint(); store.set("todaySeen", true); openToday(); };
+
+// Χεράκι πάνω στο «⚡ Σήμερα» για λίγα δευτερόλεπτα σε κάθε άνοιγμα,
+// μέχρι ο χρήστης να το πατήσει μία φορά
+let handEl = null;
+function showTodayHint(){
+  if(store.get("todaySeen", false)) return;
+  const r = $("todayBtn").getBoundingClientRect();
+  if(!r.width) return;
+  handEl = document.createElement("div");
+  handEl.className = "today-hint";
+  handEl.textContent = "👆";
+  handEl.style.left = (r.left + r.width / 2) + "px";
+  handEl.style.top = (r.bottom + 2) + "px";
+  document.body.appendChild(handEl);
+  $("todayBtn").classList.add("pulse");
+  setTimeout(hideTodayHint, 5000);
+}
+function hideTodayHint(){
+  $("todayBtn").classList.remove("pulse");
+  if(!handEl) return;
+  const el = handEl; handEl = null;
+  el.classList.add("off"); setTimeout(() => el.remove(), 450);
+}
+
+// ---- Σε 60'' ----
+function openMorning(){
+  const list = S.extras?.morning || [];
+  showSheet(BACK + `<h3>Σε 60''</h3><div class="sub">Τα θέματα που έγραψαν τα περισσότερα site τις τελευταίες 24 ώρες.</div>` +
+    (list.length
+      ? `<button class="play-btn" data-play>▶ Δες τα σε 60''</button>` + list.map((s, i) => `<button class="li" data-open="${esc(s.url)}">
+          <span class="num">${i + 1}</span>
+          <span class="tx"><span class="tt">${esc(s.title)}</span><span class="mm">🔥 ${s.n} site · ${esc(s.source)} · ${ago(s.t)}</span></span>
+          ${s.image ? `<span class="th" style="background-image:url('${esc(s.image)}')"></span>` : ""}</button>`).join("")
+      : noData("Δεν υπάρχουν ακόμα αρκετές ειδήσεις. Δοκίμασε σε λίγο.")) + CLOSE);
+}
+
+// Αναπαραγωγή: 10 θέματα × 6 δευτερόλεπτα
+const DUR = 6000;
+let P = null;
+function startPlay(){
+  const list = S.extras?.morning || []; if(!list.length) return;
+  $("sheet").classList.add("hidden");
+  P = { list, i:0, t:null };
+  $("pBars").innerHTML = list.map(() => "<i><b></b></i>").join("");
+  $("play").classList.remove("hidden");
+  showPlay(0);
+}
+function showPlay(i){
+  if(!P) return;
+  if(i < 0) i = 0;
+  if(i >= P.list.length) return stopPlay();
+  P.i = i;
+  const s = P.list[i], sp = SPORTS[s.sport] || SPORTS.football;
+  $("pBg").style.background = s.image ? `#151c26 center/cover url("${String(s.image).replace(/"/g, "%22")}")` : sp.grad;
+  [...$("pBars").children].forEach((bar, k) => {
+    const b = bar.firstChild;
+    b.style.transition = "none"; b.style.width = k < i ? "100%" : "0";
+    if(k === i){ void b.offsetWidth; b.style.transition = `width ${DUR}ms linear`; b.style.width = "100%"; }
+  });
+  $("pBody").innerHTML = `<div class="pnum">${i + 1}</div>${tagsHTML(s)}<h2>${esc(s.title)}</h2>
+    <div class="meta"><b>${esc(s.source)}</b><span>·</span><span>${ago(s.t)}</span><span class="hot">🔥 Το γράφουν ${s.n} site</span></div>
+    <div class="actions"><button class="read" data-open="${esc(s.url)}">Διάβασε την είδηση →</button></div>`;
+  const next = P.list[i + 1]; if(next?.image) new Image().src = next.image;   // να είναι έτοιμη η επόμενη εικόνα
+  clearTimeout(P.t);
+  P.t = setTimeout(() => showPlay(P && P.i + 1), DUR);
+}
+function stopPlay(){ if(P) clearTimeout(P.t); P = null; $("play").classList.add("hidden"); }
+$("pClose").onclick = stopPlay;
+$("pPrev").onclick = () => P && showPlay(P.i - 1);
+$("pNext").onclick = () => P && showPlay(P.i + 1);
+$("pBody").onclick = (e) => { const o = e.target.closest("[data-open]"); if(o){ stopPlay(); openUrl(o.dataset.open); } };
+
+// ---- Στην TV ----
+function openTV(sp){
+  if(sp === undefined) sp = S.sport && S.sport !== "saved" ? S.sport : "";
+  const tv = S.extras?.tv;
+  const all = tv && tv.date === todayIso() ? tv.rows : [];
+  const rows = all.filter(r => !sp || r.sport === sp);
+  const now = nowMin();
+  const chips = `<div class="fchips"><button class="${!sp ? "on" : ""}" data-tvsp="">Όλα (${all.length})</button>` +
+    Object.entries(SPORTS).map(([id, s]) => { const n = all.filter(r => r.sport === id).length;
+      return n ? `<button class="${sp === id ? "on" : ""}" data-tvsp="${id}">${s.em} ${s.name} (${n})</button>` : ""; }).join("") + `</div>`;
+  const row = (r) => {
+    const [h, m] = r.time.split(":"), past = +h * 60 + +m + 120 < now;
+    const mine = S.team && (r.teams || []).includes(S.team);
+    return `<div class="tvrow ${mine ? "mine" : ""} ${past ? "past" : ""}"><div class="tm">${esc(r.time)}</div>
+      <div><div class="mt">${(SPORTS[r.sport] || SPORTS.football).em} ${esc(r.home)} – ${esc(r.away)}</div>${r.comp ? `<div class="cp">${esc(r.comp)}</div>` : ""}</div>
+      <div class="ch">${esc(r.ch)}</div></div>`;
+  };
+  showSheet(BACK + `<h3>Σήμερα στην TV</h3><div class="sub">Ποιο ματς, τι ώρα, σε ποιο κανάλι.${S.team ? ` Με πράσινο: ${esc(teamName(S.team))}.` : ""}</div>` +
+    (all.length ? chips + (rows.length ? rows.map(row).join("") : `<div class="empty">Δεν υπάρχουν μεταδόσεις για αυτό το άθλημα σήμερα.</div>`) +
+      (tv.url ? `<div class="sub" style="margin-top:12px">Πηγή: <button data-open="${esc(tv.url)}" style="text-decoration:underline">${esc(tv.source)}</button></div>` : "")
+      : noData("Το πρόγραμμα της ημέρας δεν έχει δημοσιευτεί ακόμα. Συνήθως βγαίνει νωρίς το πρωί.")) + CLOSE);
+}
+
+// ---- Θερμόμετρο μεταγραφών ----
+const HEAT = [[1, "Ψίθυρος", "#60a5fa"], [2, "Χλιαρό", "#eab308"], [3, "Ζεσταίνεται", "#f97316"], [5, "Καυτό", "#ef4444"], [7, "Πολύ καυτό", "#b91c1c"]];
+function thermHTML(n){
+  let lvl = 0; HEAT.forEach((h, k) => { if(n >= h[0]) lvl = k; });
+  const [, label, color] = HEAT[lvl];
+  return `<span class="therm">${HEAT.map((h, k) => `<i style="${k <= lvl ? `background:${color}` : ""}"></i>`).join("")}<span style="color:${color}">${label} · ${n} site</span></span>`;
+}
+function openRumours(){
+  let list = S.extras?.rumours || [];
+  if(S.team) list = [...list.filter(r => (r.teams || []).includes(S.team)), ...list.filter(r => !(r.teams || []).includes(S.team))];
+  showSheet(BACK + `<h3>Θερμόμετρο μεταγραφών</h3><div class="sub">Οι φήμες των τελευταίων 36 ωρών. Όσο περισσότερα site γράφουν την ίδια φήμη, τόσο πιο «καυτή» είναι.${S.team ? ` Πρώτα: ${esc(teamName(S.team))}.` : ""}</div>` +
+    (list.length ? list.map(r => `<button class="li" data-open="${esc(r.url)}">
+        <span class="tx"><span class="tt">${esc(r.title)}</span><span class="mm">${esc(r.source)} · ${ago(r.t)}</span>${thermHTML(r.n)}</span>
+        ${r.image ? `<span class="th" style="background-image:url('${esc(r.image)}')"></span>` : ""}</button>`).join("")
+      : noData("Δεν υπάρχουν φήμες αυτή τη στιγμή.")) + CLOSE);
+}
+
+// ---- Δύο όψεις ----
+function openDerbies(key){
+  let list = S.extras?.derbies || [];
+  if(key) list = list.filter(d => d.a + "|" + d.b === key);
+  else if(S.team) list = [...list.filter(d => d.a === S.team || d.b === S.team), ...list.filter(d => d.a !== S.team && d.b !== S.team)];
+  const side = (id, arts) => `<div><div class="side-h">${teamDot(id)}Site ${esc(teamName(id))}</div>` +
+    arts.map(a => `<button class="art" data-open="${esc(a.url)}">${esc(a.title)}<small>${esc(a.source)} · ${ago(a.published)}</small></button>`).join("") + `</div>`;
+  showSheet((key ? "" : BACK) + `<h3>Δύο όψεις</h3><div class="sub">Τι γράφουν τα site κάθε ομάδας για τον αντίπαλο, δίπλα δίπλα.</div>` +
+    (list.length ? list.map(d => `<div class="derby"><div class="vs">${teamDot(d.a)}${esc(teamName(d.a))} <span style="color:var(--text-soft)">⚔️</span> ${teamDot(d.b)}${esc(teamName(d.b))}</div>
+        <div class="cols">${side(d.a, d.A)}${side(d.b, d.B)}</div></div>`).join("")
+      : noData("Αυτή τη στιγμή δεν υπάρχει ντέρμπι που να το γράφουν τα site και των δύο ομάδων.")) + CLOSE);
+}
+const FEATS = { morning:openMorning, tv:() => openTV(), rumours:openRumours, derbies:() => openDerbies() };
+
+/* ------------------------------------------------------------ */
+/* Live: αγώνες που παίζονται τώρα + όσοι έληξαν τις τελευταίες 3 ώρες */
+/*   Ποδόσφαιρο: δημόσιο scoreboard της ESPN                        */
+/*   Μπάσκετ: επίσημα feeds της EuroLeague (EuroLeague, EuroCup)     */
+/* ------------------------------------------------------------ */
+const ESPN_LEAGUES = [
+  ["gre.1", "Super League"], ["uefa.champions", "Champions League"], ["uefa.europa", "Europa League"],
+  ["uefa.europa.conf", "Conference League"], ["uefa.nations", "Nations League"], ["fifa.worldq.uefa", "Προκριματικά Μουντιάλ"],
+  ["eng.1", "Premier League"], ["esp.1", "La Liga"], ["ita.1", "Serie A"], ["ger.1", "Bundesliga"], ["fra.1", "Ligue 1"],
+];
+const EL_COMPS = [["E", "EuroLeague"], ["U", "EuroCup"]];
+// Αγγλικά ονόματα -> ομάδες της εφαρμογής (για ελληνικό όνομα και άνοιγμα ειδήσεων)
+const LIVE_NAMES = [
+  ["olympiacos", "olympiacos"], ["panathinaikos", "panathinaikos"], ["aek", "aek"], ["paok", "paok"], ["aris", "aris"],
+  ["asteras", "asteras"], ["atromitos", "atromitos"], ["iraklis", "iraklis"], ["kifisia", "kifisia"], ["levadiakos", "levadiakos"],
+  ["ofi", "ofi"], ["panetolikos", "panaitolikos"], ["panaitolikos", "panaitolikos"], ["volos", "volos"], ["panserraikos", "panserraikos"],
+  ["ael", "ael"], ["panionios", "panionios"], ["peristeri", "peristeri"], ["promitheas", "promitheas"], ["kolossos", "kolossos"],
+  ["greece", "national"], ["real madrid", "real"], ["barcelona", "barcelona"], ["manchester united", "manutd"], ["manchester city", "mancity"],
+  ["liverpool", "liverpool"], ["arsenal", "arsenal"], ["chelsea", "chelsea"], ["tottenham", "tottenham"], ["bayern", "bayern"],
+  ["dortmund", "dortmund"], ["paris saint", "psg"], ["juventus", "juventus"], ["internazionale", "inter"], ["inter milan", "inter"],
+  ["ac milan", "milan"], ["napoli", "napoli"], ["atletico", "atletico"], ["atlético", "atletico"], ["galatasaray", "galatasaray"],
+  ["fenerbahce", "fenerbahce"], ["anadolu efes", "efes"], ["maccabi", "maccabi"], ["partizan", "partizan"], ["crvena zvezda", "zvezda"],
+  ["zalgiris", "zalgiris"], ["monaco", "monaco"], ["baskonia", "baskonia"], ["virtus", "virtus"], ["olimpia milano", "milano"],
+  ["ea7", "milano"], ["hapoel", "hapoel"],
+];
+const liveTeam = (name) => { const n = (name || "").toLowerCase(); const m = LIVE_NAMES.find(([k]) => n.includes(k)); return m && teamById(m[1]) ? m[1] : null; };
+const LIVE_RECENT = 3 * 3600e3;          // έληξαν τις τελευταίες 3 ώρες
+const LIVE_SOON = 3 * 3600e3;            // αρχίζουν τις επόμενες 3 ώρες
+let liveTimer = null, liveData = null;
+
+const ymd = (d, tz) => new Intl.DateTimeFormat("en-CA", { timeZone:tz, year:"numeric", month:"2-digit", day:"2-digit" }).format(d).replace(/-/g, "");
+async function liveJSON(url, ms = 12000){
+  const r = await fetch(url, { signal:AbortSignal.timeout(ms) });
+  if(!r.ok) throw new Error(String(r.status));
+  return r.json();
+}
+
+// Ποδόσφαιρο (ESPN): η «ημέρα» της ESPN είναι ώρα Νέας Υόρκης, οπότε φέρνουμε και την προηγούμενη
+async function liveFootball(){
+  const now = new Date(), days = [ymd(now, "America/New_York"), ymd(new Date(now - 864e5), "America/New_York")];
+  const jobs = [];
+  for(const [code, comp] of ESPN_LEAGUES) for(const d of days)
+    jobs.push(liveJSON(`https://site.api.espn.com/apis/site/v2/sports/soccer/${code}/scoreboard?dates=${d}`)
+      .then(j => (j.events || []).map(e => {
+        const c = e.competitions?.[0] || {}, st = c.status?.type || {};
+        const side = (h) => { const t = (c.competitors || []).find(x => x.homeAway === h) || {};
+          return { name:t.team?.shortDisplayName || t.team?.displayName || "", full:t.team?.displayName || "", score:t.score, logo:t.team?.logo }; };
+        const state = st.state === "in" ? "live" : st.state === "post" ? "done" : "pre";
+        return { id:"f" + e.id, sport:"football", comp, rank:ESPN_LEAGUES.findIndex(l => l[0] === code), t:Date.parse(e.date), state,
+          clock:state === "live" ? (st.shortDetail || c.status?.displayClock || "") : "", home:side("home"), away:side("away"), postponed:/postp|cancel/i.test(st.name || "") };
+      })).catch(() => []));
+  return (await Promise.all(jobs)).flat();
+}
+
+// Μπάσκετ (EuroLeague/EuroCup): το πρόγραμμα της σεζόν μία φορά την ημέρα, και ζωντανά μόνο οι αγωνιστικές της ώρας
+async function liveBasket(){
+  const now = new Date(), season = now.getUTCFullYear() - (now.getUTCMonth() < 6 ? 1 : 0);
+  const out = [];
+  await Promise.all(EL_COMPS.map(async ([c, comp], ci) => {
+    const key = `el:${c}${season}`;
+    let sched = store.get(key, null);
+    if(!sched || sched.day !== todayIso()){
+      try{
+        const j = await liveJSON(`https://api-live.euroleague.net/v2/competitions/${c}/seasons/${c}${season}/games?d=${todayIso()}`, 20000);   // ?d: φρέσκια απάντηση από το CDN
+        sched = { day:todayIso(), g:(j.data || []).map(g => [Date.parse(g.utcDate || g.date), g.round]) };
+        store.set(key, sched);
+      }catch{ if(!sched) return; }
+    }
+    const t0 = Date.now();
+    const rounds = [...new Set(sched.g.filter(([t]) => t > t0 - LIVE_RECENT - 3 * 3600e3 && t < t0 + LIVE_SOON).map(g => g[1]))];
+    for(const rd of rounds){
+      try{
+        const j = await liveJSON(`https://feeds.incrowdsports.com/provider/euroleague-feeds/v2/competitions/${c}/seasons/${c}${season}/games?roundNumber=${rd}`);
+        for(const g of j.data || []){
+          const t = Date.parse(g.date), s = String(g.status || "").toLowerCase();
+          const state = s === "result" ? "done" : (t <= t0 && s !== "postponed") ? "live" : "pre";
+          const q = g.quarter, rem = g.remainingTime;
+          const clock = state === "live" ? (q ? (q > 4 ? `Παράταση ${q - 4}` : `${q}ο δεκάλεπτο`) + (rem ? ` · ${String(rem).replace(/^00:/, "")}` : "") : "Σε εξέλιξη") : "";
+          const side = (x) => ({ name:x?.editorialName || x?.abbreviatedName || x?.name || "", full:x?.name || "", score:x?.score, logo:x?.imageUrls?.crest });
+          out.push({ id:"b" + g.id, sport:"basket", comp, rank:20 + ci, t, state, clock, home:side(g.home), away:side(g.away) });
+        }
+      }catch{}
+    }
+  }));
+  return out;
+}
+
+// Basket League: η σελίδα αποτελεσμάτων του ΕΣΑΚΕ (χωρίς CORS, οπότε μόνο με native αίτημα στην εφαρμογή)
+const GBL_NAMES = [["ΟΛΥΜΠΙΑΚΟΣ", "olympiacos"], ["ΠΑΝΑΘΗΝΑΙΚΟΣ", "panathinaikos"], ["ΑΕΚ", "aek"], ["ΠΑΟΚ", "paok"], ["ΑΡΗΣ", "Άρης"],
+  ["ΠΕΡΙΣΤΕΡΙ", "Περιστέρι"], ["ΠΡΟΜΗΘΕΑΣ", "Προμηθέας"], ["ΚΟΛΟΣΣΟΣ", "Κολοσσός"], ["ΗΡΑΚΛΗΣ", "Ηρακλής"], ["ΠΑΝΙΩΝΙΟΣ", "Πανιώνιος"],
+  ["ΚΑΡΔΙΤΣΑ", "Καρδίτσα"], ["ΜΑΡΟΥΣΙ", "Μαρούσι"], ["ΜΥΚΟΝΟΣ", "Μύκονος"], ["ΛΑΥΡΙΟ", "Λαύριο"], ["ΔΟΞΑ", "Δόξα Λευκάδας"], ["VIKOS", "Βίκος"], ["ΑΠΟΛΛΩΝ", "Απόλλων Πάτρας"]];
+const GR_MON = ["ΙΑΝ", "ΦΕΒ", "ΜΑΡ", "ΑΠΡ", "ΜΑΙ", "ΙΟΥΝ", "ΙΟΥΛ", "ΑΥΓ", "ΣΕΠ", "ΟΚΤ", "ΝΟΕ", "ΔΕΚ"];
+const grUp = (s) => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+function athensTime(y, mo, d, h, mi){
+  let t = Date.UTC(y, mo, d, h, mi) - 2 * 3600e3;
+  const hh = +new Intl.DateTimeFormat("en-GB", { timeZone:"Europe/Athens", hour:"2-digit", hourCycle:"h23" }).format(new Date(t));
+  if(hh !== h) t -= 3600e3;   // θερινή ώρα (UTC+3)
+  return t;
+}
+async function gblHTML(){
+  const http = window.Capacitor?.Plugins?.CapacitorHttp;
+  if(!http) throw new Error("no native http");
+  const r = await http.request({ url:"https://www.esake.gr/el/action/EsakeResults", method:"GET", responseType:"text", connectTimeout:12000, readTimeout:12000 });
+  return typeof r.data === "string" ? r.data : "";
+}
+function parseGBL(html){
+  const doc = new DOMParser().parseFromString(html, "text/html"), now = new Date(), out = [];
+  for(const g of doc.querySelectorAll(".esake-program-game")){
+    const when = [...g.querySelectorAll(".esake-program-game-info")].find(x => x.querySelector('img[src*="clock"]'));
+    const m = grUp(when?.textContent).match(/(\d{1,2})\s+([Α-Ω]+)\S*\s*-\s*(\d{1,2}):(\d{2})/);
+    if(!m) continue;
+    const mo = GR_MON.findIndex(x => m[2].startsWith(x.slice(0, 3)) && (x.length < 4 || m[2].startsWith(x)));
+    if(mo < 0) continue;
+    let y = now.getFullYear();
+    if(mo - now.getMonth() > 6) y--; else if(now.getMonth() - mo > 6) y++;
+    const t = athensTime(y, mo, +m[1], +m[3], +m[4]);
+    const cols = g.querySelectorAll(".esake-program-game-final-score > div");
+    if(cols.length < 3) continue;
+    const side = (c) => { const sp = c.querySelector("span"), img = c.querySelector("img");
+      const name = (sp?.innerHTML || "").replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+      const up = grUp(name), hit = GBL_NAMES.find(([k]) => up.includes(k));
+      const team = hit && teamById(hit[1]) ? hit[1] : null, nice = hit && !team ? hit[1] : name;
+      return { name:nice, full:nice, logo:img ? new URL(img.getAttribute("src"), "https://www.esake.gr").href : "", team }; };
+    const home = side(cols[0]), away = side(cols[2]);
+    const sc = (cols[1].textContent || "").match(/(\d+)\s*-\s*(\d+)/);
+    if(sc){ home.score = sc[1]; away.score = sc[2]; }
+    const id = (g.querySelector('a[href*="idgame="]')?.getAttribute("href") || "").match(/idgame=(\w+)/)?.[1] || `${t}${home.name}`;
+    const ago = Date.now() - t, state = ago > 2.2 * 3600e3 ? (sc ? "done" : "pre") : ago >= 0 ? "live" : "pre";
+    out.push({ id:"g" + id, sport:"basket", comp:"Basket League", rank:19, t, state, clock:state === "live" ? "Σε εξέλιξη" : "", home, away });
+  }
+  return out;
+}
+async function liveGBL(){ try{ return parseGBL(await gblHTML()); }catch{ return []; } }
+
+// FIBA (Champions League, Europe Cup): τα δεδομένα αγώνων είναι μέσα στις επίσημες σελίδες (ανανέωση ~4 λεπτά)
+const FIBA_COMPS = [["https://www.championsleague.basketball/en/games", "Champions League"],
+  ["https://www.fiba.basketball/en/events/fiba-europe-cup-26-27/games", "FIBA Europe Cup"]];
+async function nativeText(url){
+  const http = window.Capacitor?.Plugins?.CapacitorHttp;
+  if(!http) throw new Error("no native http");
+  const r = await http.request({ url, method:"GET", responseType:"text", connectTimeout:15000, readTimeout:15000 });
+  return typeof r.data === "string" ? r.data : "";
+}
+function parseFIBA(html, comp, rank){
+  const txt = html.replace(/\\"/g, '"'), out = [], seen = new Set(), now = Date.now();
+  for(const ch of txt.split('{"gameId":').slice(1)){
+    const id = ch.match(/^\d+/)?.[0], g = (re) => ch.match(re)?.[1];
+    const t = Date.parse((g(/"gameDateTimeUTC":"([^"]+)"/) || "") + "Z");
+    if(!id || seen.has(id) || !t || t < now - 12 * 3600e3 || t > now + 12 * 3600e3) continue;
+    seen.add(id);
+    if(g(/"isPostponed":(true)/)) continue;
+    const team = (k) => { const m = ch.match(new RegExp(`"${k}":\\{[^}]*?"officialName":"([^"]*)","shortName":"([^"]*)"`)); return m ? (m[2] || m[1]) : ""; };
+    const live = g(/"isLive":(true)/), lgs = g(/"liveGameStatus":(\d+)/), per = g(/"currentPeriod":"([^"]*)"/) || "", chrono = g(/"chrono":"([^"]*)"/) || "";
+    const state = live ? "live" : lgs === "999" || (g(/"currentPeriodStatus":"(E)"/) && /Q4|OT/.test(per)) ? "done" : "pre";
+    const pn = per.match(/(Q|OT)(\d+)/), pl = pn ? (pn[1] === "OT" ? `Παράταση ${pn[2]}` : `${pn[2]}ο δεκάλεπτο`) : "";
+    const clock = state === "live" ? (pl || "Σε εξέλιξη") + (chrono && chrono !== "00:00" ? ` · ${chrono}` : "") : "";
+    const side = (k, s) => { const n = team(k); return { name:n, full:n, score:state === "pre" ? null : g(new RegExp(`"${s}":(\\d+)`)), logo:"" }; };
+    out.push({ id:"x" + id, sport:"basket", comp, rank, t, state, clock, home:side("teamA", "teamAScore"), away:side("teamB", "teamBScore") });
+  }
+  return out;
+}
+async function liveFIBA(){
+  return (await Promise.all(FIBA_COMPS.map(([url, comp], i) => nativeText(url).then(h => parseFIBA(h, comp, 22 + i)).catch(() => [])))).flat();
+}
+// Ελληνικά ονόματα για ομάδες που δεν έχουν δική τους σελίδα στην εφαρμογή
+const LIVE_GR = [["aris", "Άρης"], ["peristeri", "Περιστέρι"], ["kolossos", "Κολοσσός"], ["promitheas", "Προμηθέας"], ["promithe", "Προμηθέας"]];
+
+async function loadLive(){
+  const [f, b0, gb, fb] = await Promise.all([liveFootball(), liveBasket(), liveGBL(), liveFIBA()]);
+  const b = [...b0, ...gb, ...fb];
+  const seen = new Set(), now = Date.now();
+  const all = [...f, ...b].filter(m => !seen.has(m.id) && seen.add(m.id) && !m.postponed);
+  for(const m of all){ m.home.team ||= liveTeam(m.home.full || m.home.name); m.away.team ||= liveTeam(m.away.full || m.away.name); }
+  for(const x of all.flatMap(m => [m.home, m.away])) if(!x.team){ const n = (x.full || x.name || "").toLowerCase(), h = LIVE_GR.find(([k]) => n.startsWith(k) || n.includes(" " + k)); if(h) x.name = x.full = h[1]; }
+  // Ελληνικές ομάδες (και η ομάδα του χρήστη) πρώτες
+  const prio = (m) => { const ids = [m.home.team, m.away.team];
+    return (S.team && ids.includes(S.team) ? 0 : 10) + (ids.some(id => id && teamById(id)?.group === "gr") ? 0 : 5) + m.rank / 100; };
+  liveData = {
+    at:now,
+    live:all.filter(m => m.state === "live").sort((a, b) => prio(a) - prio(b) || a.t - b.t),
+    // ποδόσφαιρο ~2 ώρες, μπάσκετ ~2 ώρες από την έναρξη: «έληξε πριν από 3 ώρες» ≈ ξεκίνησε πριν από 5
+    done:all.filter(m => m.state === "done" && m.t > now - LIVE_RECENT - 2 * 3600e3).sort((a, b) => prio(a) - prio(b) || b.t - a.t),
+    soon:all.filter(m => m.state === "pre" && m.t > now - 600e3 && m.t < now + LIVE_SOON).sort((a, b) => a.t - b.t),
+    ok:f.length + b.length > 0,
+  };
+}
+
+function matchHTML(m){
+  const em = (SPORTS[m.sport] || SPORTS.football).em;
+  const mine = S.team && [m.home.team, m.away.team].includes(S.team);
+  const nm = (x) => x.team ? teamName(x.team) : x.name;
+  const hs = +m.home.score, as = +m.away.score, scored = m.state !== "pre" && m.home.score != null && m.home.score !== "";
+  const cls = (a, b) => m.state === "done" ? (a > b ? "win" : a < b ? "lose" : "") : "";
+  const row = (x, sc, c) => `<div class="tm">${x.logo ? `<img src="${esc(x.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span>${esc(nm(x))}</span></div>
+    <div class="sc ${c}">${scored ? esc(String(sc)) : ""}</div>`;
+  const when = new Date(m.t).toLocaleTimeString("el-GR", { hour:"2-digit", minute:"2-digit", hourCycle:"h23", timeZone:"Europe/Athens" });
+  const status = m.state === "live" ? `<i class="lv-dot"></i><b>${esc(m.clock || "Live")}</b>`
+    : m.state === "done" ? "Τελικό" : `Έναρξη ${when}`;
+  const pick = m.home.team || m.away.team;
+  return `<button class="match ${mine ? "mine" : ""}" ${pick ? `data-pick="${pick}"` : ""}>
+    ${row(m.home, hs, cls(hs, as))}${row(m.away, as, cls(as, hs))}
+    <div class="st">${status}<span>·</span><span>${em} ${esc(m.comp)}</span></div></button>`;
+}
+
+function renderLive(){
+  if($("sheet").classList.contains("hidden") || !$("sheetBody").querySelector("[data-live]")) return;
+  const d = liveData;
+  let html = `<div data-live><h3>Live</h3><div class="sub">Ποδόσφαιρο, Basket League, EuroLeague, EuroCup, Champions League και FIBA Europe Cup. Πάτα έναν αγώνα για τις ειδήσεις της ομάδας.</div>`;
+  if(!d) html += `<div class="empty" style="text-align:center"><div class="spinner"></div>Φόρτωση αγώνων…</div>`;
+  else if(!d.ok) html += `<div class="empty">Δεν ήταν δυνατή η φόρτωση των αγώνων. Έλεγξε τη σύνδεση και δοκίμασε ξανά.</div>`;
+  else {
+    const sec = (title, list) => list.length ? `<div class="tsec">${title}</div>` + list.map(matchHTML).join("") : "";
+    html += sec(`🔴 Τώρα (${d.live.length})`, d.live) + sec("Έληξαν πρόσφατα", d.done) + sec("Σε λίγο", d.soon);
+    if(!d.live.length && !d.done.length && !d.soon.length) html += `<div class="empty">Δεν παίζεται κάποιος αγώνας αυτή τη στιγμή και δεν έληξε κάποιος τις τελευταίες 3 ώρες.</div>`;
+    html += `<div class="lv-upd">Ενημερώνεται αυτόματα κάθε λεπτό · τελευταία ${new Date(d.at).toLocaleTimeString("el-GR", { hour:"2-digit", minute:"2-digit", hourCycle:"h23" })}</div>`;
+  }
+  const body = $("sheetBody"), top = body.scrollTop;
+  body.innerHTML = html + `</div>` + CLOSE;
+  body.scrollTop = top;
+}
+
+async function refreshLive(){
+  try{ await loadLive(); }catch{ liveData = liveData || { ok:false, live:[], done:[], soon:[], at:Date.now() }; }
+  renderLive();
+}
+function openLive(){
+  showSheet(`<div data-live></div>`);
+  if(liveData && Date.now() - liveData.at < 60e3) renderLive();
+  else { liveData = liveData && Date.now() - liveData.at < 10 * 60e3 ? liveData : null; renderLive(); refreshLive(); }
+  clearInterval(liveTimer);
+  liveTimer = setInterval(() => {
+    if($("sheet").classList.contains("hidden") || !$("sheetBody").querySelector("[data-live]")){ clearInterval(liveTimer); liveTimer = null; return; }
+    if(!document.hidden) refreshLive();
+  }, 60e3);
+}
+$("liveBtn").onclick = openLive;
+
+// Νέες ειδήσεις όσο η εφαρμογή είναι ανοιχτή
+async function checkNew(){
+  if(S.demo || document.hidden) return;
+  loadExtras();
+  if(S.sport === "saved" || S.loading) return;
+  try{
+    let fresh = 0;
+    if(!S.sport && !S.team){
+      if(S.startChunk) return;
+      const idx = await getJSON("data/index.json");
+      const known = new Set((S.chunks || []).slice(0, S.nextChunk));
+      for(const c of idx.chunks || []){ if(known.has(c)) break; fresh++; }
+      if(fresh) $("newPill").textContent = "↑ Νέες ειδήσεις";
+    } else {
+      const list = await getJSON(S.team ? `data/team/${S.team}.json` : `data/sport/${S.sport}.json`);
+      const known = new Set(S.list.map(r => r.id));
+      fresh = list.filter(r => !known.has(r.id) && (!S.team || !S.sport || r.sport === S.sport)).length;
+      if(fresh) $("newPill").textContent = `↑ ${fresh} νέες ειδήσεις`;
+    }
+    $("newPill").classList.toggle("hidden", !fresh);
+  }catch{}
+}
+// Ανανέωση από την αρχή (κουμπί «Νέες ειδήσεις», τράβηγμα προς τα κάτω, επιστροφή στην εφαρμογή)
+async function refresh(){
+  $("newPill").classList.add("hidden");
+  S.startChunk = 0;
+  loadExtras();
+  await reload();
+}
+$("newPill").onclick = refresh;
+
+// Τράβηγμα προς τα κάτω για ανανέωση (όταν είμαστε στην πρώτη είδηση)
+(function pullToRefresh(){
+  const feed = $("feed"), ptr = $("ptr"), arrow = ptr.firstElementChild, LIMIT = 70;
+  let y0 = null, x0 = 0, dy = 0, busy = false;
+  const atTop = () => feed.scrollTop <= 0 && (S.layout === "vertical" || feed.scrollLeft <= 0);
+  const show = (d, cls) => {
+    ptr.className = "ptr" + (cls ? " " + cls : "");
+    ptr.style.opacity = Math.min(1, d / LIMIT);
+    ptr.style.transform = `translateY(${Math.min(d, 110) - 60}px)`;
+  };
+  const hide = () => { ptr.className = "ptr anim"; ptr.style.opacity = 0; ptr.style.transform = "translateY(-60px)"; };
+  feed.addEventListener("touchstart", (e) => {
+    if(busy || e.touches.length !== 1 || !atTop() || S.sport === "saved") { y0 = null; return; }
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0;
+  }, { passive:true });
+  feed.addEventListener("touchmove", (e) => {
+    if(y0 === null) return;
+    const t = e.touches[0], d = t.clientY - y0;
+    if(d <= 0 || Math.abs(t.clientX - x0) > d || !atTop()){ if(dy) hide(); y0 = null; dy = 0; return; }
+    dy = d * 0.55;
+    arrow.textContent = "↓";
+    show(dy, dy >= LIMIT ? "ready" : "");
+  }, { passive:true });
+  feed.addEventListener("touchend", async () => {
+    if(y0 === null) return;
+    y0 = null;
+    if(dy < LIMIT){ hide(); dy = 0; return; }
+    busy = true; arrow.textContent = "↻"; show(LIMIT, "anim busy");
+    try{ await refresh(); } finally { busy = false; dy = 0; hide(); }
+  });
+})();
+
+// Επιστροφή στην εφαρμογή: αν έλειπες πάνω από 3 λεπτά, φέρνουμε τα πιο πρόσφατα
+let hiddenAt = 0;
+function onHide(){ if(!hiddenAt) hiddenAt = Date.now(); }
+function onShow(){
+  if(document.hidden) return;
+  const away = hiddenAt ? Date.now() - hiddenAt : 0;
+  hiddenAt = 0;
+  if(away >= 3 * 60 * 1000 && S.sport !== "saved" && !S.demo && $("sheet").classList.contains("hidden")) refresh();
+  else checkNew();
+}
+
+/* ------------------------------------------------------------ */
+/* Δείγμα (όταν δεν έχει οριστεί dataBase στο config.json)       */
+/* ------------------------------------------------------------ */
+const DEMO_TEAMS = [
+  { id:"olympiacos", name:"Ολυμπιακός", group:"gr", pop:5, color:"#d6202a", sports:["football","basket","volley","polo","handball"] },
+  { id:"panathinaikos", name:"Παναθηναϊκός", group:"gr", pop:5, color:"#0b8a3e", sports:["football","basket","volley","polo","handball"] },
+  { id:"aek", name:"ΑΕΚ", group:"gr", pop:5, color:"#f2c200", sports:["football","basket","volley","polo","handball"] },
+  { id:"paok", name:"ΠΑΟΚ", group:"gr", pop:5, color:"#1a1a1a", sports:["football","basket","volley","polo","handball"] },
+  { id:"national", name:"Εθνική Ελλάδας", group:"gr", pop:5, color:"#1f5fbf", sports:["football","basket","volley","polo","handball"] },
+];
+const DEMO = [
+  ["football","Gazzetta",["olympiacos"],"Ολυμπιακός: Νίκη με ανατροπή και μόνος πρώτος","Δύο γκολ στο δεύτερο ημίχρονο έφεραν το τρίποντο και την κορυφή της βαθμολογίας."],
+  ["basket","Eurohoops",["panathinaikos"],"Euroleague: Διπλό του Παναθηναϊκού στην Πόλη","Με σπουδαία άμυνα στο τέταρτο δεκάλεπτο, οι «πράσινοι» πήραν τη νίκη."],
+  ["volley","Volleyball.gr",["aek"],"Volley League: Η ΑΕΚ πήρε το ντέρμπι με 3-1","Σπουδαία εμφάνιση από τις κιτρινόμαυρες στο κλειστό των Άνω Λιοσίων."],
+  ["polo","ΕΡΤ Sports",["national"],"Πόλο: Στον τελικό η Εθνική ανδρών","Η γαλανόλευκη νίκησε την Ιταλία και διεκδικεί το χρυσό μετάλλιο."],
+  ["handball","Sport-FM",["paok"],"Χάντμπολ: Τρίτη σερί νίκη για τον ΠΑΟΚ","Ο Δικέφαλος συνεχίζει αήττητος στην Handball Premier."],
+];
+function demoReels(){
+  return DEMO.map(([sport, source, teams, title, excerpt], k) => ({
+    id:`demo-${k}`, sport, teams, source, title, excerpt, url:"", image:null, w:3,
+    published:new Date(Date.now() - (k + 1) * 3600e3).toISOString(),
+  })).filter(r => (!S.sport || r.sport === S.sport) && (!S.team || r.teams.includes(S.team)));
+}
+
+/* ------------------------------------------------------------ */
+/* Έναρξη                                                        */
+/* ------------------------------------------------------------ */
+(async function init(){
+  renderLayoutBtn(); renderSports(); renderTeams();
+  await loadConfig();
+  await Promise.all([loadTeams(), loadExtras()]);
+  if(S.team && !teamById(S.team)) S.team = null;
+  renderTeams();
+  await reload();
+  setTimeout(showTodayHint, 800);
+  setInterval(checkNew, 10 * 60 * 1000);
+  document.addEventListener("visibilitychange", () => { document.hidden ? onHide() : onShow(); });
+  document.addEventListener("pause", onHide);    // Capacitor (Android)
+  document.addEventListener("resume", () => setTimeout(onShow, 50));
+})();
+})();
+</script>
+</body>
+</html>
