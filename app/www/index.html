@@ -873,7 +873,8 @@ const LIVE_NAMES = [
   ["zalgiris", "zalgiris"], ["monaco", "monaco"], ["baskonia", "baskonia"], ["virtus", "virtus"], ["olimpia milano", "milano"],
   ["ea7", "milano"], ["hapoel", "hapoel"],
 ];
-const liveTeam = (name) => { const n = (name || "").toLowerCase(); const m = LIVE_NAMES.find(([k]) => n.includes(k)); return m && teamById(m[1]) ? m[1] : null; };
+const liveWord = (n, k) => (" " + n).includes(" " + k);   // μόνο στην αρχή λέξης (όχι «Paris» -> «Aris»)
+const liveTeam = (name) => { const n = (name || "").toLowerCase(); const m = LIVE_NAMES.find(([k]) => liveWord(n, k)); return m && teamById(m[1]) ? m[1] : null; };
 const LIVE_RECENT = 3 * 3600e3;          // έληξαν τις τελευταίες 3 ώρες
 const LIVE_SOON = 3 * 3600e3;            // αρχίζουν τις επόμενες 3 ώρες
 let liveTimer = null, liveData = null;
@@ -1021,7 +1022,7 @@ async function loadLive(){
   const seen = new Set(), now = Date.now();
   const all = [...f, ...b].filter(m => !seen.has(m.id) && seen.add(m.id) && !m.postponed);
   for(const m of all){ m.home.team ||= liveTeam(m.home.full || m.home.name); m.away.team ||= liveTeam(m.away.full || m.away.name); }
-  for(const x of all.flatMap(m => [m.home, m.away])) if(!x.team){ const n = (x.full || x.name || "").toLowerCase(), h = LIVE_GR.find(([k]) => n.startsWith(k) || n.includes(" " + k)); if(h) x.name = x.full = h[1]; }
+  for(const x of all.flatMap(m => [m.home, m.away])) if(!x.team){ const n = (x.full || x.name || "").toLowerCase(), h = LIVE_GR.find(([k]) => liveWord(n, k)); if(h) x.name = x.full = h[1]; }
   // Ελληνικές ομάδες (και η ομάδα του χρήστη) πρώτες
   const prio = (m) => { const ids = [m.home.team, m.away.team];
     return (S.team && ids.includes(S.team) ? 0 : 10) + (ids.some(id => id && teamById(id)?.group === "gr") ? 0 : 5) + m.rank / 100; };
