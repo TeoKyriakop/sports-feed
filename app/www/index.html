@@ -307,8 +307,17 @@ async function reload(){
   try{
     if(S.sport === "saved"){ S.done = true; }
     else if(S.demo){ S.list = demoReels(); S.done = true; }
-    else if(S.team){ S.list = await getJSON(`data/team/${S.team}.json`).catch(e => e.message === "404" ? [] : Promise.reject(e)); S.done = true; }
-    else if(S.sport){ S.list = await getJSON(`data/sport/${S.sport}.json`).catch(e => e.message === "404" ? [] : Promise.reject(e)); S.done = true; }
+    else if(S.team || S.sport){
+      S.list = await getJSON(S.team ? `data/team/${S.team}.json` : `data/sport/${S.sport}.json`).catch(e => e.message === "404" ? [] : Promise.reject(e));
+      S.done = true;
+      // Μετά το αρχείο του αθλήματος/ομάδας συνεχίζουμε με τα παλαιότερα πακέτα της γενικής ροής (φιλτραρισμένα)
+      try{
+        const idx = await getJSON("data/index.json"), last = S.list.length ? Date.parse(S.list[S.list.length - 1].published) : Infinity;
+        S.chunks = idx.chunks || [];
+        const i = S.chunks.findIndex(ch => Date.parse(ch.replace(/T(\d\d)-(\d\d)$/, "T$1:$2:00Z")) <= last);
+        S.nextChunk = i < 0 ? S.chunks.length : i; S.done = S.nextChunk >= S.chunks.length;
+      }catch{}
+    }
     else {
       const idx = await getJSON("data/index.json");
       S.chunks = idx.chunks || []; S.nextChunk = S.startChunk || 0; S.done = !S.chunks.length;
@@ -328,20 +337,24 @@ async function reload(){
 }
 // Επόμενο πακέτο της ροής «Όλα»
 async function loadMore(){
-  if(S.loading || S.done || S.sport || S.team) return;
+  if(S.loading || S.done || S.sport === "saved" || S.demo) return;
+  const filt = S.team ? (r => r.teamSite === S.team || (r.teams || []).includes(S.team)) : S.sport ? (r => r.sport === S.sport) : null;
+  const have = filt ? new Set(S.list.map(r => r.id)) : null;
   S.loading = true;
   const token = loadToken;
   try{
     // φορτώνουμε πακέτα μέχρι να μαζευτούν τουλάχιστον 15 νέες ειδήσεις
     let added = 0;
-    while(added < 15 && S.nextChunk < S.chunks.length){
-      const list = await getJSON(`data/c/${S.chunks[S.nextChunk]}.json`).catch(() => []);
+    let tries = 0;
+    while(added < 15 && S.nextChunk < S.chunks.length && tries++ < 12){
+      let list = await getJSON(`data/c/${S.chunks[S.nextChunk]}.json`).catch(() => []);
+      if(filt) list = list.filter(r => filt(r) && !have.has(r.id) && have.add(r.id));
       if(token !== loadToken) return;
       list.forEach(r => r._chunk = S.chunks[S.nextChunk]);
       S.list.push(...list); added += list.length; S.nextChunk++;
     }
     S.done = S.nextChunk >= S.chunks.length;
-    if(S.nextChunk <= 3) store.set("cache:" + viewKey(), S.list.slice(0, 60));
+    if(S.nextChunk <= 3 && !filt) store.set("cache:" + viewKey(), S.list.slice(0, 60));
   }catch{
     if(!S.list.length){ S.list = store.get("cache:" + viewKey(), []); S.offline = !S.list.length; }
     S.done = true;
