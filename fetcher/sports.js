@@ -57,6 +57,23 @@ const OTHER = {
     "ξιφασκ", "καταδυσ", "κολυμβηση_", "κολυμβητ", "τοξοβολ", "σκοποβολ", "esports", "padel"],
 };
 
+// Τένις: έχει κι αυτό «σετ» και «τάι μπρέικ», και συχνά το άρθρο δεν γράφει πουθενά τη λέξη «τένις»
+const TENNIS = ["τενισ", "τεννισ", "tennis", "τσιτσιπα", "σακκαρη", "τζοκοβιτσ", "αλκαραθ", "σινερ_", "ζβερεφ",
+  "μεντβεντεφ", "μουζετι", "ναδαλ_", "φεντερερ", "σβιοντεκ", "σβιατεκ", "σαμπαλενκα", "αντρεεβα", "γκοφ_", "ριμπακινα",
+  "ντρεϊπερ", "ρουμπλεφ", "ρουουντ", "ντε μινορ", "σελτον", "τιαφο", "μπερετινι", "κυργιοσ", "πεγκουλα",
+  "παολινι", "six kings slam", "grand slam", "γκραν σλαμ", "γουιμπλεντον", "ουιμπλεντον", "wimbledon", "ρολαν γκαρο",
+  "roland garros", "australian open", "us open", "atp_", "wta_", "davis cup", "ντειβισ καπ"];
+OTHER.words.push(...TENNIS);
+// Λέξεις που έχει μόνο το βόλεϊ (όχι «σετ», «τάι μπρέικ», «διαγώνιος»)
+const VOLLEY_ONLY = ["βολει", "volley", "βολεμπολ", "cev_", "λιμπερο", "πασαδορ"];
+
+// Είναι τένις και όχι βόλεϊ; (it: { title, text, link })
+export function isTennis(it) {
+  const text = plain(`${it.title} | ${it.text || ""}`), url = (it.link || "").toLowerCase();
+  if (hits(text, VOLLEY_ONLY) || urlHits(url, SPORTS.volley.url.slice(0, 3))) return false;
+  return /\/ten+is(\/|-)/.test(url) || hits(text, TENNIS) > 0;
+}
+
 // Ειδήσεις που δεν αφορούν την εφαρμογή (στοίχημα, τηλεοπτικό πρόγραμμα, life style)
 const EXCLUDE = ["στοιχημα", "προγνωστικ", "αποδοσεισ_", "bet_", "τυχεροι αριθμοι", "τζοκερ", "λοττο", "eurojackpot",
   "κινο_", "που θα δειτε", "τηλεοπτικο προγραμμα", "αθλητικεσ μεταδοσεισ", "οι μεταδοσεισ", "ζωδι", "ωροσκοπ",
@@ -112,7 +129,8 @@ export const TEAMS = [
   { id: "karditsa", name: "Καρδίτσα", short: "ΚΑΡ", group: "gr", pop: 1, color: "#1b7a3a", sports: ["basket"], words: ["καρδιτσα"] },
   { id: "vouliagmeni", name: "ΝΟ Βουλιαγμένης", short: "ΝΟΒ", group: "gr", pop: 1, color: "#0b6fa4", sports: ["polo"], words: ["βουλιαγμεν"] },
   { id: "ethnikos", name: "Εθνικός Πειραιά", short: "ΕΘΝ", group: "gr", pop: 1, color: "#1f5fbf", sports: ["polo"], words: ["εθνικοσ πειρα", "εθνικο πειρα", "εθνικου πειρα"] },
-  { id: "foinikas", name: "Φοίνικας Σύρου", short: "ΦΟΙ", group: "gr", pop: 1, color: "#d6202a", sports: ["volley"], words: ["φοινικα συρου", "φοινικασ συρου", "φοινικα_"] },
+  { id: "foinikas", name: "Φοίνικας Σύρου", short: "ΦΟΙ", group: "gr", pop: 1, color: "#d6202a", sports: ["volley"], words: ["φοινικα συρου", "φοινικασ συρου", "φοινικα_"],
+    not: ["φοινικα πολιχν", "φοινικα τουμπ", "φοινικα καλαμαρ"] },
   { id: "milonas", name: "Μίλωνας", short: "ΜΙΛ", group: "gr", pop: 1, color: "#1f5fbf", sports: ["volley"], words: ["μιλωνα"] },
   { id: "diomidis", name: "Διομήδης Άργους", short: "ΔΙΟ", group: "gr", pop: 1, color: "#1f5fbf", sports: ["handball"], words: ["διομηδ"] },
 
@@ -256,6 +274,7 @@ export function classify(item, feed) {
   }
   const other = score(OTHER);
   if (other > best) return null; // τένις, F1, στίβος κ.λπ.
+  if (sport === "volley" && isTennis(item)) return null; // «2-0 σετ» που δεν είναι βόλεϊ
   if (siteTeamOnly && best < 1 && !feed.sport) return null; // μη αθλητική είδηση σε site ομάδας
   // Site ενός αθλήματος: άλλο άθλημα μόνο με ισχυρή ένδειξη
   if (feed.sport && sport && sport !== feed.sport && best < 4) sport = feed.sport;
