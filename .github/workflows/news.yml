@@ -15,6 +15,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -26,12 +27,23 @@ jobs:
         run: |
           git config user.name "sportsfeed-bot"
           git config user.email "sportsfeed-bot@users.noreply.github.com"
-          if git ls-remote --exit-code --heads origin gh-pages; then
-            git fetch --depth 1 origin gh-pages
-            git worktree add -B gh-pages site origin/gh-pages
-          else
-            git worktree add --orphan -b gh-pages site
-          fi
+          # Έως 4 προσπάθειες, αν το GitHub δεν απαντά. Νέος κλάδος φτιάχνεται μόνο όταν
+          # σίγουρα δεν υπάρχει (κωδικός 2), ποτέ από σφάλμα δικτύου: θα χανόταν το αρχείο.
+          for i in 1 2 3 4; do
+            code=0
+            timeout 45 git ls-remote --exit-code --heads origin gh-pages || code=$?
+            if [ "$code" = 2 ]; then
+              git worktree add --orphan -b gh-pages site
+              exit 0
+            fi
+            if [ "$code" = 0 ] && timeout 60 git fetch --depth 1 origin gh-pages; then
+              git worktree add -B gh-pages site origin/gh-pages
+              exit 0
+            fi
+            echo "Προσπάθεια $i απέτυχε"
+            sleep 10
+          done
+          exit 1
 
       - name: Λήψη νέων ειδήσεων
         run: node fetcher/update.mjs site
