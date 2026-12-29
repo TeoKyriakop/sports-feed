@@ -15,7 +15,7 @@
 import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { FEEDS } from "./feeds.js";
-import { SPORT_IDS, TEAMS } from "./sports.js";
+import { SPORT_IDS, TEAMS, isTennis } from "./sports.js";
 import { selectNew, toReel } from "./build.js";
 import { parseFeed, decode, clean, pageSummary } from "./parse.js";
 import { storyExtras, tvArticles, parseTV, buildDerbies, athensDate } from "./extras.js";
@@ -94,6 +94,13 @@ async function main() {
       const f = join(dataDir, "team", t.id + ".json");
       await writeJSON(f, [...mine, ...(await readJSON(f, []))].slice(0, TEAM_LIMIT));
     }
+  }
+
+  // Τένις που είχε μπει παλιότερα στο βόλεϊ: αφαιρείται και από το αρχείο
+  for (const f of [join(dataDir, "sport", "volley.json"), ...index.chunks.map((c) => join(dataDir, "c", c + ".json"))]) {
+    const list = await readJSON(f, []);
+    const ok = list.filter((r) => !(r.sport === "volley" && isTennis({ title: r.title, text: r.excerpt, link: r.url })));
+    if (ok.length !== list.length) await writeJSON(f, ok);
   }
 
   // Παλιά πακέτα (πάνω από KEEP_DAYS ημέρες) σβήνονται
